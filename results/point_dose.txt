@@ -1,0 +1,7 @@
+Simulated dose in Gy for one minute, 122 active beams
+isocenter 0.738269052746
+oar_center 0
+head_center 0.0189480105227
+ptv_plus_x 0.491727582621
+Independent focus sum 0.7382690527462602
+Hand checks (single on-axis, off-axis, two): [0.00531098 0.00265549 0.00986325]

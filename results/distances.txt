@@ -1,0 +1,5 @@
+Skin maximum radial and absolute axial (mm) 0.0 0.0
+Isocenter maximum radial (mm) 4.973799150320701e-14
+Maximum depth discrepancy (mm) 2.842170943040401e-14
+A30 isocenter depth (mm) 27.006885751365544
+A3 isocenter depth (mm) 163.19479234431876
