@@ -37,10 +37,11 @@ class DemoTests(unittest.TestCase):
              patch('matplotlib.widgets.Slider',record(Slider)), patch('matplotlib.pyplot.show',exercise):
             demo.slice_view()
 
-    @unittest.skipUnless((demo.OUT/'adjustment/sweep.csv').exists(),'Generate the sweep first')
+    @unittest.skipUnless((demo.OUT/'diameters/by_diameter.csv').exists(),'Generate the sweep first')
     def test_walkthrough(self):
         output=io.StringIO()
-        with patch('builtins.input',side_effect=['','','20 15','','E7','','','0 50 20','','','','','48']),redirect_stdout(output):
+        with patch('builtins.input',side_effect=['','','20 15','','E7','','','0 50 20','','','','','48','34','32']),redirect_stdout(output):
             demo.walkthrough(False)
         self.assertIn('Walkthrough complete',output.getvalue())
         self.assertIn('Active: 170',output.getvalue())
+        self.assertIn('Selected 32 mm',output.getvalue())

@@ -8,14 +8,14 @@ from dose_analysis import REGIONS, OUT
 COLORS = ['#56ffdb','#66bcff','#ffffff']
 
 
-def generate(output=OUT/'baseline',show=False):
+def generate(output=OUT/'baseline',show=False,label='Baseline'):
     m = json.loads((output/'metrics.json').read_text())
     with np.load(output/'field.npz') as f:
         axes = [f[k] for k in 'xyz']
         cube = f['rate']*m['minutes']
     fig,axs = plt.subplots(2,2,figsize=(9,8.6))
     fig.subplots_adjust(left=.085,right=.865,bottom=.11,top=.9,hspace=.35,wspace=.23)
-    fig.suptitle('Baseline dose through the target and organ at risk',fontsize=16,weight='bold')
+    fig.suptitle(f'{label} dose through the target and organ at risk',fontsize=16,weight='bold')
     for ax,(k,level,title) in zip(axs.flat,[(2,0,'Axial'),(2,20,'Axial'),(0,-30,'Sagittal'),(1,60,'Coronal')]):
         i,j = [n for n in range(3) if n!=k]
         x,y = axes[i],axes[j]
@@ -50,7 +50,7 @@ def generate(output=OUT/'baseline',show=False):
         ax.set_title(title,loc='left',weight='bold')
         ax.grid(alpha=.2)
         ax.spines[['top','right']].set_visible(False)
-    f.suptitle('Cumulative dose–volume histograms   /   0.5 mm baseline grid',fontsize=14)
+    f.suptitle(f'Cumulative dose–volume histograms   /   0.5 mm {label.lower()} grid',fontsize=14)
     f.savefig(output/'dvh.png',dpi=160)
     if show:
         plt.show()

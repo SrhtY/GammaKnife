@@ -9,12 +9,13 @@ STAGES = {
     'registration':[('registration','registration.txt')],
     'profiles':[('dose_tables','dose_tables.txt')],
     'geometry':[('geometry_demo','geometry.txt')],
-    'safety':[('safety_demo','safety.txt')],
+    'safety':[('safety_demo',None)],
     'distances':[('distance_demo','distances.txt')],
     'points':[('point_demo','point_dose.txt')],
     'sampling':[('sampling','convergence.log')],
     'analysis':[('dose_analysis',None),('dose_figures',None)],
-    'adjustment':[('adjustment',None)],
+    'adjustment':[('adjustment',None),('diameter',None)],
+    'diameter':[('diameter',None)],
     'report':[('build_report',None)]
 }
 
@@ -22,7 +23,7 @@ STAGES = {
 def run(stage='all'):
     env = dict(os.environ,MPLBACKEND='Agg',PYTHONUTF8='1')
     (ROOT/'results').mkdir(exist_ok=True)
-    keys = list(STAGES) if stage=='all' else [stage]
+    keys = [k for k in STAGES if k!='diameter'] if stage=='all' else [stage]
     if stage=='adjustment' and not (ROOT/'results/baseline/metrics.json').exists():
         keys.insert(0,'analysis')
     for key in keys:

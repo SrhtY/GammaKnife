@@ -4,7 +4,7 @@ CISC/CMPE 330 • Serhat Yaylacam • Queen’s University
 
 Start with [FINAL_REPORT.pdf](FINAL_REPORT.pdf) for the derivations, numerical checks and limitations. This repository contains a simplified coursework simulation. Its assumptions and outputs are unsuitable for clinical decisions.
 
-![Selected field in MRI coordinates](results/baseline/slices.png)
+![Selected field in MRI coordinates](results/diameters/slices.png)
 
 ## Windows quick start
 
@@ -37,7 +37,7 @@ Press Enter for each default or type q at any terminal prompt. Close each figure
 6. Compare the selected contribution and active sum for one simulated minute.
 7. Compare sampling resolutions and times.
 8. Change the plane and slide through sections relative to the focus. Close the viewer for the histograms.
-9. Choose a ranked comparison from 0 through 79. The common mesh results differ slightly from the refined checks.
+9. Inspect a fixed 30 mm mask by reopening 0 through 79 beams. Then choose a qualifying diameter to inspect its refined results. The final viewer displays the selected 32 mm field. The initial 30 mm comparison uses the common mesh before local refinement.
 
 ## Recompute or test
 
@@ -48,7 +48,7 @@ python demo_flow.py --batch
 python -m unittest discover -s tests -v
 ```
 
-The single-stage names in order are `registration`, `profiles`, `geometry`, `safety`, `distances`, `points`, `sampling`, `analysis`, `adjustment` and `report`. Use `--stage all` or `--batch` to overwrite generated outputs, including the report, without windows. The full run takes longer than the walkthrough. Individual stages use existing upstream results. Run the complete sequence after input changes. Report narrative, comparisons and test expectations are specific to the supplied case.
+The single-stage names in order are `registration`, `profiles`, `geometry`, `safety`, `distances`, `points`, `sampling`, `analysis`, `adjustment`, `diameter` and `report`. The adjustment stage includes the diameter search. Use `--stage diameter` to rerun only the width comparison and its field. Use `--stage all` or `--batch` to overwrite generated outputs, including the report, without windows. The full run takes longer than the walkthrough. Individual stages use existing upstream results. Run the complete sequence after input changes. Report narrative, comparisons and test expectations are specific to the supplied case.
 
 ## Files and assumptions
 
@@ -58,9 +58,12 @@ The single-stage names in order are `registration`, `profiles`, `geometry`, `saf
 | [docs](docs/) | Stage notes, derivations and source assumptions |
 | [results](results/) | Lookup tables, per-beam checks, masks, figures and convergence measurements |
 | [Baseline](results/baseline/) | 0.5 mm field, dose–volume data and extrema |
-| [Adjustment](results/adjustment/) | Ranked sweep, refined checks, comparison field and [selected configuration](results/adjustment/selected.json) |
+| [Adjustment](results/adjustment/) | Fixed 30 mm comparison and its refined checks |
+| [Beam diameter](results/diameters/) | [Selected configuration](results/diameters/selected.json), final field, size comparison and sensitivity checks |
 | [tests](tests/) | Standard-library unittest suite, including walkthrough and viewer callbacks |
 
 Each field.npz contains x, y and z axes in mm and rate[x index, y index, z index] in Gy/min. NaN marks positions outside the ellipsoid. Use the corresponding metrics.json for the time multiplier. Both large fields are in the ZIP and excluded from Git history. If only the tracked files are available, run the batch command before opening the viewer.
+
+See [diameter analysis](docs/diameter.md) for the scoring rule, profile scaling and search range. Report pages 12–15 contain the final comparison.
 
 The onQ shortcut required authentication and the scene did not render. Its numerical source positions could not be verified. See [geometry notes](docs/geometry.md) for the published substitute and [overlap notes](docs/safety.md) for the half-maximum radius assumption. The supplied PDF and all derived results are intended for private coursework review. No Git remote is configured.

@@ -48,11 +48,10 @@ def display(path,enabled):
     plt.close(fig)
 
 
-def slice_view():
+def slice_view(folder=OUT/'baseline'):
     import matplotlib.pyplot as plt
     from matplotlib.widgets import Slider, RadioButtons
     from dose_analysis import REGIONS
-    folder=OUT/'baseline'
     time=json.loads((folder/'metrics.json').read_text())['minutes']
     with np.load(folder/'field.npz') as f:
         axes=[f[k] for k in 'xyz']
@@ -110,7 +109,7 @@ def walkthrough(plots=True):
     print('X rotation %.5f degrees. Maximum residual %.6f mm.' %
           (np.degrees(np.arctan2(T[2,1],T[2,2])),np.linalg.norm(predict(T)-MRI,axis=-1).max()))
     print('The planning scan uses aligned frames.')
-    stage(2,'Decay and dose profiles')
+    stage(2,'Decay and 30 mm baseline profiles')
     depth,radius,_=ask('Depth and radial offset in mm, e.g. 20 15','20 15',
                        lambda t:vector(t+' 0'))
     print('Rate %.9f Gy/min | DAF %.4f | RDF %.4f' %
@@ -148,11 +147,28 @@ def walkthrough(plots=True):
         print('Change plane or move the offset slider. Close the viewer to see the histograms.')
         slice_view()
     display('baseline/dvh.png',plots)
-    stage(9,'Compare saved configurations')
+    stage(9,'Compare the 30 mm baseline and the diameter sweep')
     records={r['unblocked']:r for r in rows('adjustment/sweep.csv')}
     rec=ask('Number reopened in the saved mesh comparison (0 to 79)','46',lambda t:records[t])
     print('Active:',rec['active'],' Sampled OAR / shell maxima: %.3f / %.3f Gy' %
           (float(rec['oar_max']),float(rec['shell_max'])))
-    print('The refined baseline met all sampled bounds. No reopening was required.')
     display('adjustment/tradeoff.png',plots)
+    options={r['diameter']:r for r in rows('diameters/by_diameter.csv')}
+    plan=json.loads((OUT/'diameters/selected.json').read_text())
+    print('Best qualifying ranked masks | 40 Gy target minimum')
+    print('Width (mm)   Active    Mean target    Max OAR    Max shell (Gy)')
+    for d in sorted(options,key=int):
+        r=options[d]
+        print('%8s %9s %14.3f %10.3f %11.3f' %
+              (d,r['active'],float(r['ptv_mean']),float(r['oar_max']),float(r['shell_max'])))
+    chosen=plan['diameter_at_half_max_mm']
+    r=ask('Inspect qualifying width (mm)',str(chosen),lambda t:options[t])
+    print(f"{r['diameter']} mm: {r['reopened']} reopened, {r['active']} active. "
+          f"Target peak {float(r['ptv_max']):.3f} Gy.")
+    print(f'Selected {chosen} mm for the lowest mean target dose within the sampled limits.')
+    display('diameters/comparison.png',plots)
+    if plots:
+        print('Selected field. Close the window to see the final histograms.')
+        slice_view(OUT/'diameters')
+    display('diameters/dvh.png',plots)
     print('Walkthrough complete. See FINAL_REPORT.pdf for assumptions and limitations.')

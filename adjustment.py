@@ -75,6 +75,7 @@ def verify(k,output,step=.5,full=False):
         archive=folder/'field.npz'
         volume(field,step,archive)
         m=analyze(field,archive,step,folder)
+        archive.unlink()  # Keep the intermediate metrics and DVH only.
         with (folder/'mask.csv').open('w',newline='') as f:
             w=csv.writer(f)
             w.writerow(['id','active'])
@@ -124,8 +125,8 @@ def summary(data,output=OUT/'adjustment',show=False):
     final=dict(model='CISC 330 simplified simulation only',isocenter_mm=list(ISO),
                segments=1,diameter_at_half_max_mm=2*BEAM_RADIUS,
                minutes=base['minutes'],active_ids=ids[mask].tolist(),blocked_ids=ids[~mask].tolist(),
-               metrics=base,selection='Keep all positive-overlap beams blocked when time scaling suffices.')
-    (output/'selected.json').write_text(json.dumps(final,indent=2)+'\n')
+               metrics=base,selection='Reference only. See results/diameters/selected.json for the final model.')
+    (output/'fixed_width.json').write_text(json.dumps(final,indent=2)+'\n')
     with (output/'time_check.csv').open('w',newline='') as f:
         w=csv.writer(f)
         w.writerow(['minutes','ptv_min','oar_max','shell_max'])
