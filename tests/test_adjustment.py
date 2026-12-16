@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 import unittest
 import numpy as np
 from adjustment import configuration,prefix_rates

@@ -9,3 +9,5 @@ For signed axial depth d in mm, DAF is zero before entry, 0.5 + d/40 from 0 thro
 For perpendicular distance r in mm, RDF is one through 7.5 mm, (22.5 − r)/15 to 22.5 mm and zero thereafter. The 30 mm full width at half maximum differs from the 45 mm full support. Both factors are dimensionless. A signed display offset is converted to its absolute value before radial lookup.
 
 The requested step is a maximum spacing. Inserting the knots preserves each linear segment exactly up to floating-point rounding. Independent piecewise formula checks cover 0.01 mm increments at four table resolutions. These tests verify the simplified model only.
+
+Author: Serhat Yaylacam

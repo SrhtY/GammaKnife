@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Guided calculations and exploration of the saved simulation."""
 import csv
 import json

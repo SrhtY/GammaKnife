@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """One-minute point checks for the simplified course simulation."""
 from pathlib import Path
 import csv

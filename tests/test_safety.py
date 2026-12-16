@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 import unittest
 from math import pi, sqrt, acos
 import numpy as np

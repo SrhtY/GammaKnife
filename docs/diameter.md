@@ -15,3 +15,5 @@ The course model has no specified diameter range. Use every positive even size t
 - selected.json, mask.csv, field.npz, metrics.json, slices.png and the DVH outputs describe the final 32 mm course simulation. The earlier 30 mm baseline is separate.
 
 The selected profile has a flat radius of 8 mm, a 16 mm half-maximum radius and a 24 mm cutoff. Of 201 axes, 113 start active and 27 are reopened. Compared with the 30 mm reference, the mean falls from 64.56 to 59.45 Gy and the OAR peak rises from 8.41 to 15.37 Gy. The 32 mm masks with 139 and 140 beams are effectively tied at this model's precision. Only the ranked mask family was tested. The results neither prove a continuous global optimum nor validate a clinical plan.
+
+Author: Serhat Yaylacam

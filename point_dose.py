@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """CISC 330 simulated absorbed dose (Gy). For coursework only."""
 import numpy as np
 from beam_geometry import AXES

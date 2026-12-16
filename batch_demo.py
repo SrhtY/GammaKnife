@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Rebuild the course simulation from the project directory."""
 import os
 from pathlib import Path
@@ -32,7 +33,7 @@ def run(stage='all'):
             result = subprocess.run([sys.executable,script+'.py'],cwd=ROOT,check=True,
                                     env=env,stdout=subprocess.PIPE,encoding='utf-8')
             if log:
-                (ROOT/'results'/log).write_text(result.stdout,encoding='utf-8')
+                (ROOT/'results'/log).write_text("Author: Serhat Yaylacam\n\n"+result.stdout,encoding='utf-8')
             if result.stdout:
                 print(result.stdout.strip())
     print('Completed:',stage)

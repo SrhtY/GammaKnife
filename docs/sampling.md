@@ -9,3 +9,5 @@ For each sphere, project a nested cube-face mesh radially onto the exact spheric
 For q = point minus focus and unit direction u, depth equals the entry-to-focus distance plus q·u. Squared radius equals |q|² − (q·u)², clipped at zero for roundoff. Reuse beam geometry and lookup tables in blocks of 4096 points. At 122 beams each float64 block matrix is about 3.8 MiB. Snap absolute depths below 10⁻¹⁰ mm to zero in both dose implementations because a tiny negative error would otherwise drop the 0.5 surface factor. The projection method is checked against the general point calculation at 1,136 points including every skin entry.
 
 Use 4 mm for debugging, 2 mm for preliminary comparisons, 1 mm for routine analysis and 0.5 mm for final checks. Relative changes between successive resolutions are empirical evidence only. Sampled extrema do not certify continuous bounds. Repeat the checks after changing the beam mask or focus.
+
+Author: Serhat Yaylacam

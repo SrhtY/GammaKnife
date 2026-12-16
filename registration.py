@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """N-localizer registration for the CISC 330 simulation. All coordinates in mm."""
 import numpy as np
 

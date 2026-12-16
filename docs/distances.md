@@ -9,3 +9,5 @@ For E = (80,0,0) and u = (−1,0,0), P = (60,3,4) projects to (60,0,0). Thus h =
 For E = (48,0,64) and u = (−3,0,−4)/5, ten millimetres along u gives Q = (42,0,56). A perpendicular displacement (4,0,−3) produces P = (46,0,53). Its dot product with u after subtracting E gives (6+44)/5 = 10 mm. The offset has length 5 mm.
 
 Run python distance_demo.py for the exported checks. Tests compare radial values with the independent source-based cross product and check r²+h² = ‖P−E‖². All 201 entry points yield zero for both measures. At the common focus the greatest radial residual is below 5 × 10⁻¹⁴ mm.
+
+Author: Serhat Yaylacam

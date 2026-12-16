@@ -9,3 +9,5 @@ A coaxial beam with r=R covers the whole sphere, 4500π mm³. For r=9 and R=15 s
 The PDF marks 15 mm at half maximum and 22.5 mm at zero response. The initial screen uses the half-maximum radius, giving 122 active beams and 79 blocked. Every slice loses or maintains shared area as d increases, explaining the ordering. Positive intersections are sorted from smallest to largest for reconsideration. The full-support alternative blocks all 201 because the largest possible offset through the focus is √1400 mm, less than 15 + 22.5 mm. Retain the full radial profile for dose calculations. The geometric ranking alone cannot establish compliance with the OAR limit.
 
 Run python safety_demo.py to regenerate the chart and beam_safety.csv. Rank 1 is the first blocked beam to reconsider. Empty ranks denote initially active beams.
+
+Author: Serhat Yaylacam

@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 import unittest
 import numpy as np
 from dose_tables import effective_rate, daf_table, rdf_table, lookup

@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Ranked mask comparison for the simplified CISC 330 exercise only."""
 import csv
 import json

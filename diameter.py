@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Compare full widths at half maximum for the simplified classroom case."""
 import csv
 import json

@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Export Stage 3 geometry and two rotatable views."""
 import csv
 from pathlib import Path

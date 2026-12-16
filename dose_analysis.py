@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Baseline dosimetry for the simplified course simulation only."""
 import csv
 import json

@@ -1,3 +1,5 @@
+Author: Serhat Yaylacam
+
 Skin maximum radial and absolute axial (mm) 0.0 0.0
 Isocenter maximum radial (mm) 4.973799150320701e-14
 Maximum depth discrepancy (mm) 2.842170943040401e-14

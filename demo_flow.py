@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Guided demonstration by default. Batch mode does not open windows."""
 import argparse
 

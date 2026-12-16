@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Orthogonal MRI-coordinate sections and cumulative volume curves."""
 import json
 import numpy as np

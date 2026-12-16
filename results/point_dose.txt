@@ -1,3 +1,5 @@
+Author: Serhat Yaylacam
+
 Simulated dose in Gy for one minute, 122 active beams
 isocenter 0.738269052746
 oar_center 0

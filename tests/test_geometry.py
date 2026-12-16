@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 import unittest
 import numpy as np
 from beam_geometry import beams, skin_entry, AXES, ISO, DISTANCE

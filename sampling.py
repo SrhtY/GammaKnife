@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Spatial sampling and convergence for the CISC 330 model, millimetres."""
 from pathlib import Path
 import csv

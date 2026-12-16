@@ -19,3 +19,5 @@ For head center C and semiaxes a, divide componentwise to get q = (S−C)/a and 
 For a ray from (200,0,0) toward −X, the two roots are 120 and 280 mm. The first point is (80,0,0). From (0,−200,0) toward +Y it is (0,−100,0). In the XZ plane the section is a circle of radius 80 mm. Starting at (120,0,160) and aiming at the origin gives (48,0,64) by scaling the original radius of 200 mm by 0.4.
 
 Run `python geometry_demo.py` for the two rotatable views and CSV export. Run `python -m unittest discover -s tests` for all checks.
+
+Author: Serhat Yaylacam

@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Build the report for the supplied case from results and documented derivations."""
 from pathlib import Path
 import csv
@@ -56,7 +57,7 @@ def finish():
     if y<39:
         raise ValueError('Page overflow '+str(num))
     box(48,42,W,1,'#CAD7E0')
-    txt(48,25,'Serhat Yaylacam    /    Gamma Knife coursework simulation',8,'Body',SLATE)
+    txt(48,25,'Author: Serhat Yaylacam    /    Gamma Knife coursework simulation',8,'Body',SLATE)
     txt(480,25,'PAGE   %02d   /   15'%num,8,'Bold',TEAL)
     pdf.showPage()
 
@@ -125,7 +126,7 @@ def build():
     m=json.loads((OUT/'baseline/metrics.json').read_text())
     pt,oa,sh=[m[k] for k in ('ptv','oar','shell')]
     page('Findings','Gamma Knife radiosurgery')
-    p('Computational planning exercise    /    Serhat Yaylacam    /    Queen’s University')
+    p('Computational planning exercise    /    Author: Serhat Yaylacam    /    Queen’s University')
     sub('The 32 mm model gave the lowest qualifying mean')
     p('The course case models a left frontal lesion as a spherical planning target volume (PTV). A second sphere represents the organ at risk (OAR). The comparison varies beam diameter, the active mask and time. Among qualifying ranked masks, the selected model uses 140 active beams at one focus.')
     table(['Criterion','Required','Measured','Margin'],[

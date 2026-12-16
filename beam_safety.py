@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Geometric screening for the assignment simulation. Overlap is not dose."""
 from math import acos, pi, sqrt
 import numpy as np

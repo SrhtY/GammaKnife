@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Classroom geometry in MRI RAS, positions in mm. See docs/geometry.md."""
 import numpy as np
 

@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 """Point coordinates relative to a beam axis in the assignment's MRI frame."""
 import numpy as np
 

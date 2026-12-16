@@ -1,3 +1,4 @@
+# Author: Serhat Yaylacam
 import unittest
 import numpy as np
 from sampling import grid, surface, inside_head, FocusField, evaluate

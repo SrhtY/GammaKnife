@@ -1,6 +1,6 @@
 # Time and mask comparison
 
-Course simulation only. Run python dose_analysis.py first and then python adjustment.py. The baseline folder contains the selected field. The adjustment folder contains the reference mask, timing checks, ranked comparisons and refined checks. No device settings have been validated.
+Course simulation only. Run python dose_analysis.py first and then python adjustment.py. The baseline folder contains the original 30 mm field. The adjustment folder contains the reference mask, timing checks, ranked comparisons and refined checks. No device settings have been validated.
 
 ## Time first
 
@@ -15,3 +15,5 @@ For the baseline, the passing candidate with lowest sampled target mean and the 
 ## Role of the fixed-width study
 
 The 30 mm configuration is the reference for the [diameter search](diameter.md). Its original mask remains available in fixed_width.json. The final configuration is results/diameters/selected.json.
+
+Author: Serhat Yaylacam

@@ -1,3 +1,5 @@
+Author: Serhat Yaylacam
+
 Per beam: 0.0075871179 Gy/min (75.8712% remaining)
 depth_mm,DAF
 0,0.500000000
