@@ -10,18 +10,24 @@ MATERIAL = Path(__file__).resolve().parents[1]/'material'
 
 class GeometryTests(unittest.TestCase):
     def test_directions(self):
-        # Artificial ring at azimuths 180, 90, 0, -90 places sources on -X, +Y, +X, -Y.
-        _,s,u = beams((0,0,0),[('T',0,180,90,())],200)
-        np.testing.assert_allclose(u,[[1,0,0],[0,-1,0],[-1,0,0],[0,1,0]],atol=1e-14)
+        # Artificial ring at longitudes 180, 270, 0, 90 places sources on -X, -Y, +X, +Y.
+        ids,s,u = beams((0,0,0),[('T',0,180,90,())],200)
+        self.assertEqual(ids.tolist(),['T01','T02','T03','T04'])
+        np.testing.assert_allclose(u,[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]],atol=1e-14)
         np.testing.assert_allclose(s,-200*u)
 
-    def test_course_scene(self):
-        # Directions read from the course's interactive 3D scene, in the same order.
-        rows = [l for l in (MATERIAL/'scene_beams.csv').read_text().splitlines() if not l.startswith('#')]
-        ref = np.loadtxt(rows[1:],delimiter=',')
-        _,_,u = beams()
-        np.testing.assert_allclose(-u,ref[:,3:],atol=1e-8)
-        np.testing.assert_allclose(np.degrees(np.arccos(-u[:,2])),ref[:,1],atol=1e-6)
+    def test_course_table(self):
+        # IDs, angles and unit directions from the course's 201-beam direction table.
+        rows = [l.split(',') for l in (MATERIAL/'beam_directions.csv').read_text().splitlines()
+                if not l.startswith('#')][1:]
+        ids,_,u = beams()
+        self.assertEqual(ids.tolist(),[r[0] for r in rows])
+        ref = np.array([r[3:] for r in rows],float)
+        np.testing.assert_allclose(u,ref[:,3:],atol=1e-12)
+        lon = np.degrees(np.arctan2(-u[:,1],-u[:,0]))
+        # Compare longitudes modulo 360 degrees (E08 sits at 0).
+        np.testing.assert_allclose((lon-ref[:,0]+180)%360-180,0,atol=1e-9)
+        np.testing.assert_allclose(np.degrees(np.arccos(-u[:,2])),ref[:,2],atol=1e-9)
 
     def test_layout(self):
         ids,s,u = beams()
@@ -30,8 +36,8 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(len(np.unique(u.round(10),axis=0)),201)
         np.testing.assert_allclose(np.linalg.norm(u,axis=1),1,atol=1e-14,rtol=0)
         np.testing.assert_allclose(s+DISTANCE*u-ISO,0,atol=1e-12)
-        np.testing.assert_allclose(u[ids=='E9'][0],[0.8090169944,0,-0.5877852523],atol=1e-9)
-        np.testing.assert_allclose(u[ids=='E18'][0],[0,-0.8090169944,-0.5877852523],atol=1e-9)
+        np.testing.assert_allclose(u[ids=='E08'][0],[-0.8090169944,0,-0.5877852523],atol=1e-9)
+        np.testing.assert_allclose(u[ids=='E17'][0],[0,-0.8090169944,-0.5877852523],atol=1e-9)
         p = skin_entry(s,u)
         np.testing.assert_allclose(np.sum((p/AXES)**2,axis=1),1,atol=1e-12,rtol=0)
         self.assertTrue(np.all(np.sum(p/np.square(AXES)*u,axis=1)<0))

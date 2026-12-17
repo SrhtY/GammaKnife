@@ -170,7 +170,7 @@ def build():
     p(f"The initial plan blocks every beam whose half-maximum cylinder intersects the OAR, leaving {nb} active. It already meets all three limits, but its mean target dose is {pt['mean_Gy']:.2f} Gy. Reopening the {k} least-unsafe beams lowers that mean to {final['ptv']['mean_Gy']:.2f} Gy and the fall-off peak from {sh['dose_Gy']:.2f} to {final['shell']['dose_Gy']:.2f} Gy, while the OAR peak rises from {oa['dose_Gy']:.2f} to {final['oar']['dose_Gy']:.2f} Gy. Extra segments, isocenters and collimators are therefore not needed.")
     sub('Reading guide')
     table(['Pages','Question'],[['2–4','How are the MRI frame, response curves and beams defined?'],['5–7','How are entry, overlap and point dose checked?'],['8–10','How stable is the field and how is dose distributed?'],['11–15','How is the plan adjusted, and why is the collimator kept?']],[85,431])
-    p('This is an educational approximation. The five-ring layout reproduces the course’s interactive 3D scene. Sampled extrema cannot establish continuous bounds or clinical suitability.',True)
+    p('This is an educational approximation. The five-ring layout matches the course’s 201-beam direction table. Sampled extrema cannot establish continuous bounds or clinical suitability.',True)
 
     page('Registration','Recovering the MRI frame')
     p('Coordinates follow right, anterior, superior (RAS). The 250 mm field across 500 pixels implies 0.5 mm per pixel. The annotated table already gives RAS millimetres, so no scaling or screen-left reflection is applied.')
@@ -204,17 +204,17 @@ def build():
     p('A nominal 1 mm grid includes extra points at slope changes. Tests compare linear interpolation with the equations at 0.01 mm intervals for four different table spacings.',True)
 
     page('Geometry','Five rings converge at one focus')
-    p('The assignment specifies five rings and 201 beams. The simulation uses a 401 mm radius with ring angles and slot gaps from [3]. All 201 directions, in order, agree with the course’s interactive 3D scene to better than 10⁻⁸ (material/scene_beams.csv).')
+    p('The assignment specifies five rings and 201 beams, and the course’s direction table lists every one. The simulation reproduces all 201 beam IDs and directions, in order, to within 10⁻¹² (material/beam_directions.csv), using a 401 mm source radius and the ring layout of [3].')
     image('geometry.png',476)
-    table(['Ring','Count','Elevation','Polar from +Z','First azimuth','Pitch','Omitted slots'],[
-        ['A','44','6°','84°','266.25°','7.5°','7, 18, 31, 42'],
-        ['B','44','13.5°','76.5°','266°','8°','7'],
-        ['C','39','21°','69°','261°','9°','6'],
-        ['D','39','28.5°','61.5°','255.5°','9°','6'],
-        ['E','35','36°','54°','260°','10°','5']],[40,48,70,88,90,58,122])
-    p('For one-based slot i, φ = first azimuth − (i − 1) pitch, measured from +X (patient right) toward +Y (anterior). Let e denote elevation above the axial plane. For focus I = (−30, 60, 0) mm, S denotes a source and u points inward.')
+    table(['Ring','Count','Latitude','Polar from +Z','First longitude','Pitch','Omitted slots'],[
+        ['A','44','6°','84°','273.75°','7.5°','7, 18, 31, 42'],
+        ['B','44','13.5°','76.5°','274°','8°','7'],
+        ['C','39','21°','69°','279°','9°','6'],
+        ['D','39','28.5°','61.5°','284.5°','9°','6'],
+        ['E','35','36°','54°','280°','10°','5']],[40,48,70,88,90,58,122])
+    p('For one-based slot i, φ = first longitude + (i − 1) pitch, measured from +X (patient right) toward +Y (anterior). Beams are numbered A01 to E35 within each ring, skipping omitted slots, as in the course table. Let e denote the source latitude. For focus I = (−30, 60, 0) mm, S is a source and u points inward.')
     eq('v = (cos e cos φ, cos e sin φ, sin e)','S = I + 401 v              u = −v')
-    p('E9 has φ = 180°, a source on the patient’s left, and u ≈ (0.809017, 0, −0.587785). E18 has φ = 90° and u ≈ (0, −0.809017, −0.587785). Across all 201 rays, the maximum unit-length error is 2.22 × 10⁻¹⁶ and the largest focus residual is 2.84 × 10⁻¹⁴ mm.',True)
+    p('E08 has φ = 0°, a source on the patient’s right, and u ≈ (−0.809017, 0, −0.587785). E17 has φ = 90° and u ≈ (0, −0.809017, −0.587785). Across all 201 rays, the maximum unit-length error is 2.22 × 10⁻¹⁶ and the largest focus residual is 2.84 × 10⁻¹⁴ mm.',True)
 
     page('Projection','From skin entry to beam depth')
     p('The head is centered at the MRI origin with semiaxes a = (80, 100, 80) mm. A central ray travels from S along the inward unit direction u. Dividing each coordinate by its corresponding semiaxis maps the ellipsoid onto a unit sphere.')
@@ -356,9 +356,9 @@ def build():
     p('[1] CISC/CMPE 330. Gamma Knife Radiosurgery Treatment Planning. Assignment pp. 1–8 and grading tables. The reference folder contains the supplied PDF. Patient geometry, course constraints, annotated fiducials and response graphs come from this document.',True)
     p('[2] International Atomic Energy Agency. IAEA-TECDOC-1340, cobalt-60 entry. Half-life used in the decay calculation is 5.2714 years.',True)
     link('IAEA publication, cobalt-60 data','https://www-pub.iaea.org/MTCD/Publications/PDF/te_1340_web.pdf#page=48')
-    p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the ring layout, which the course’s interactive 3D scene confirms beam by beam. The slot convention is documented on page 4.',True)
+    p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the ring layout, which the course’s 201-beam direction table confirms beam by beam. The slot convention is documented on page 4.',True)
     link('Source geometry, arXiv physics/0406142','https://arxiv.org/pdf/physics/0406142')
-    p(f'[4] AI assistance: {AI_ASSISTANCE} was used to check the beam layout against the course scene and to revise the code, report and documentation.',True)
+    p(f'[4] AI assistance: {AI_ASSISTANCE} was used to check the beam layout against the course’s direction table and to revise the code, report and documentation.',True)
     finish()
     pdf.save()
 

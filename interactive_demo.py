@@ -118,7 +118,7 @@ def walkthrough(plots=True):
           (effective_rate(),lookup(daf_table(),depth),lookup(rdf_table(),abs(radius))))
     display('dose_profiles.png',plots)
     stage(3,'Source directions and skin entry')
-    i=ask('Inspect beam by ID','A1',lambda t:labels[t.upper()])
+    i=ask('Inspect beam by ID','A01',lambda t:labels[t.upper()])
     print(ids[i],'direction',u[i],'entry (mm)',e[i])
     if plots:
         from geometry_demo import generate

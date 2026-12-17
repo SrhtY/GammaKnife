@@ -25,7 +25,7 @@ def generate(show=False,output=OUT):
     print('Maximum norm error',max(abs(np.linalg.norm(u,axis=1)-1)))
     print('Maximum convergence error (mm)',max(np.linalg.norm(s+DISTANCE*u-ISO,axis=1)))
     print('Maximum surface residual',max(abs(np.sum((p/AXES)**2,axis=1)-1)))
-    for i in [depths.argmin(),depths.argmax(),np.where(ids=='E9')[0][0]]:
+    for i in [depths.argmin(),depths.argmax(),np.where(ids=='E08')[0][0]]:
         print(ids[i],p[i],depths[i])
     fig = plt.figure(figsize=(11,5.6))
     palette = ['#bd4028','#7842ad','#007f97','#46823d','#da8910']

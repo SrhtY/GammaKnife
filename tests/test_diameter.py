@@ -30,7 +30,7 @@ class DiameterTests(unittest.TestCase):
         _,a,_=configuration(46)
         _,b,_=candidate(30,46)
         np.testing.assert_array_equal(a,b)
-        self.assertEqual(geometry(32)[3].sum(),109)
+        self.assertEqual(geometry(32)[3].sum(),113)
 
     def test_priority(self):
         # Keep the nominal collimator whenever it passes, even if another width has a lower mean.
