@@ -6,13 +6,15 @@ import numpy as np
 ISO = (-30.,60.,0.)
 AXES = (80.,100.,80.)
 DISTANCE = 401.
-# Ring, elevation, first azimuth, pitch and unoccupied one-based slots.
+# Ring, elevation, source longitude of the first slot, pitch and unoccupied
+# one-based slots. Values follow the course's 201-beam direction table
+# (Gamma_Knife_201_Beam_Directions_Longitude_Latitude.xlsx).
 RINGS = (
-    ('A',6.,266.25,7.5,(7,18,31,42)),
-    ('B',13.5,266.,8.,(7,)),
-    ('C',21.,261.,9.,(6,)),
-    ('D',28.5,255.5,9.,(6,)),
-    ('E',36.,260.,10.,(5,)),
+    ('A',6.,273.75,7.5,(7,18,31,42)),
+    ('B',13.5,274.,8.,(7,)),
+    ('C',21.,279.,9.,(6,)),
+    ('D',28.5,284.5,9.,(6,)),
+    ('E',36.,280.,10.,(5,)),
 )
 
 
@@ -24,15 +26,18 @@ def beams(isocenter=ISO, rings=RINGS, distance=DISTANCE):
     labels, outward = [], []
     for ring,elevation,first,pitch,missing in rings:
         e = np.deg2rad(elevation)
+        k = 0
         for i in range(1,round(360/pitch)+1):
             if i in missing:
                 continue
-            p = np.deg2rad(first-(i-1)*pitch)
-            # Azimuth p is measured in the MRI XY plane from +X (patient right)
-            # toward +Y (anterior). This reproduces all 201 sources of the course's
-            # interactive 3D scene (see material/scene_beams.csv and tests).
+            k += 1
+            # Source longitude, measured in the MRI XY plane from +X (patient right)
+            # toward +Y (anterior); elevation e is the source latitude above the
+            # axial plane. Beams are numbered consecutively within each ring, as in
+            # the course table (A01 ... E35); see material/beam_directions.csv.
+            p = np.deg2rad(first+(i-1)*pitch)
             outward.append([np.cos(e)*np.cos(p), np.cos(e)*np.sin(p), np.sin(e)])
-            labels.append(f'{ring}{i}')
+            labels.append(f'{ring}{k:02d}')
     outward = np.asarray(outward)
     return np.array(labels), iso+distance*outward, -outward
 

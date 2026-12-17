@@ -2,7 +2,7 @@ Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
 AI assistance: Claude (Anthropic)
 
 Skin maximum radial and absolute axial (mm) 0.0 0.0
-Isocenter maximum radial (mm) 5.126874814344906e-14
+Isocenter maximum radial (mm) 6.866170683013256e-14
 Maximum depth discrepancy (mm) 2.842170943040401e-14
-A19 isocenter depth (mm) 27.006885751365544
-A46 isocenter depth (mm) 163.19479234431893
+A28 isocenter depth (mm) 27.006885751365445
+A03 isocenter depth (mm) 163.19479234431878
