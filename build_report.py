@@ -9,6 +9,11 @@ from reportlab.pdfbase import pdfmetrics as fonts
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import simpleSplit, ImageReader
+import numpy as np
+from beam_geometry import beams, skin_entry, ISO
+from beam_safety import rank_beams, OAR_CENTER
+from point_dose import point_dose, RATE
+from diameter import NOMINAL
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'results'
@@ -125,19 +130,44 @@ def build():
     final=selected['metrics']
     m=json.loads((OUT/'baseline/metrics.json').read_text())
     pt,oa,sh=[m[k] for k in ('ptv','oar','shell')]
+    width=selected['diameter_at_half_max_mm']
+    if width!=NOMINAL:
+        raise ValueError('The report text assumes the nominal collimator was kept. Revise build_report.py.')
+    # Every number quoted in the text below is read from results/ or recomputed here.
+    ids,src,u=beams()
+    entry=skin_entry(src,u)
+    focus=np.linalg.norm(entry-ISO,axis=1)
+    _,vol,act,order=rank_beams(src,u)
+    one=point_dose(np.array([ISO,np.add(ISO,[15,0,0]),OAR_CENTER,[0,0,0]]),entry,u,act)
+    nb=int(act.sum())
+    k=selected['reopened']
+    nf=len(selected['active_ids'])
+    sweep=rows('adjustment/sweep.csv')
+    refined={int(r['unblocked']):r for r in rows('adjustment/refined.csv')}
+    tc=rows('adjustment/time_check.csv')
+    bydia=rows('diameters/by_diameter.csv')
+    alt=min((r for r in bydia if int(r['diameter'])!=width),key=lambda r:float(r['ptv_mean']))
+    sens={int(r['reopened']):r for r in rows('diameters/sensitivity.csv')}
+    widths=sorted(int(r['diameter']) for r in bydia)
+    screened=len(rows('diameters/screen.csv'))
+    retested=len(rows('diameters/fine.csv'))
+    conv={float(r['step_mm']):r for r in rows('convergence.csv')}
+    def change(key):
+        a,b=float(conv[1.][key]),float(conv[.5][key])
+        return 100*(b-a)/a
     page('Findings','Gamma Knife radiosurgery')
     p('Computational planning exercise    /    Author: Serhat Yaylacam    /    Queen’s University')
-    sub('The 32 mm model gave the lowest qualifying mean')
-    p('The course case models a left frontal lesion as a spherical planning target volume (PTV). A second sphere represents the organ at risk (OAR). The comparison varies beam diameter, the active mask and time. Among qualifying ranked masks, the selected model uses 140 active beams at one focus.')
+    sub(f'Time and blocking meet every limit at {width} mm')
+    p(f'The course case models a left frontal lesion as a spherical planning target volume (PTV). A second sphere represents the organ at risk (OAR). Following the assignment’s priority order, the plan adjusts irradiation time first and beam blocking second. With these two measures alone, the final plan uses {nf} active beams of the nominal {width} mm collimator at one focus, in one segment.')
     table(['Criterion','Required','Measured','Margin'],[
         [name,limit,f"{z['dose_Gy']:.3f} Gy",f"{z['margin_Gy']:.3f} Gy"] for name,limit,z in
         [('PTV minimum','≥ 40 Gy',final['ptv']),('OAR maximum','≤ 16 Gy',final['oar']),('Fall-off maximum','≤ 20 Gy',final['shell'])]],[180,110,116,110])
-    p('The PTV minimum equals the prescription by construction. The 32 mm mean is 59.45 Gy and the highest target grid value is 69.19 Gy. The closest upper limit is the OAR ceiling, with 0.63 Gy to spare.')
-    sub('What the comparison changed')
-    p('The original 30 mm configuration meets all three limits, but its mean target dose is 64.56 Gy. Optimizing only its mask lowers that mean to 62.91 Gy. Including diameter reduces it by another 3.47 Gy. Relative to the original configuration, the selected model increases the OAR peak from 8.41 to 15.37 Gy. That tradeoff matters when interpreting the objective.')
+    p(f"The PTV minimum equals the prescription by construction. The mean target dose is {final['ptv']['mean_Gy']:.2f} Gy and the highest target grid value is {final['ptv']['grid_max_Gy']:.2f} Gy. The closest upper limit is the OAR ceiling, with {final['oar']['margin_Gy']:.2f} Gy to spare.")
+    sub('How the plan was reached')
+    p(f"The initial plan blocks every beam whose half-maximum cylinder intersects the OAR, leaving {nb} active. It already meets all three limits, but its mean target dose is {pt['mean_Gy']:.2f} Gy. Reopening the {k} least-unsafe beams lowers that mean to {final['ptv']['mean_Gy']:.2f} Gy and the fall-off peak from {sh['dose_Gy']:.2f} to {final['shell']['dose_Gy']:.2f} Gy, while the OAR peak rises from {oa['dose_Gy']:.2f} to {final['oar']['dose_Gy']:.2f} Gy. Extra segments, isocenters and collimators are therefore not needed.")
     sub('Reading guide')
-    table(['Pages','Question'],[['2–4','How are the MRI frame, response curves and beams defined?'],['5–7','How are entry, overlap and point dose checked?'],['8–10','How stable is the field and how is dose distributed?'],['11–15','How do reopening and beam size change the result?']],[85,431])
-    p('This is an educational approximation. The five-ring layout is a published substitute for the unavailable scene parameters. Sampled extrema cannot establish continuous bounds or clinical suitability.',True)
+    table(['Pages','Question'],[['2–4','How are the MRI frame, response curves and beams defined?'],['5–7','How are entry, overlap and point dose checked?'],['8–10','How stable is the field and how is dose distributed?'],['11–15','How is the plan adjusted, and why is the collimator kept?']],[85,431])
+    p('This is an educational approximation. The five-ring layout reproduces the course’s interactive 3D scene. Sampled extrema cannot establish continuous bounds or clinical suitability.',True)
 
     page('Registration','Recovering the MRI frame')
     p('Coordinates follow right, anterior, superior (RAS). The 250 mm field across 500 pixels implies 0.5 mm per pixel. The annotated table already gives RAS millimetres, so no scaling or screen-left reflection is applied.')
@@ -171,7 +201,7 @@ def build():
     p('A nominal 1 mm grid includes extra points at slope changes. Tests compare linear interpolation with the equations at 0.01 mm intervals for four different table spacings.',True)
 
     page('Geometry','Five rings converge at one focus')
-    p('The assignment specifies five rings and 201 beams. The onQ view did not expose the source coordinates. The simulation uses a 401 mm radius, angles and slot gaps adapted from [3]. Alignment and slot indexing are model assumptions.')
+    p('The assignment specifies five rings and 201 beams. The simulation uses a 401 mm radius with ring angles and slot gaps from [3]. All 201 directions, in order, agree with the course’s interactive 3D scene to better than 10⁻⁸ (material/scene_beams.csv).')
     image('geometry.png',476)
     table(['Ring','Count','Elevation','Polar from +Z','First azimuth','Pitch','Omitted slots'],[
         ['A','44','6°','84°','266.25°','7.5°','7, 18, 31, 42'],
@@ -179,9 +209,9 @@ def build():
         ['C','39','21°','69°','261°','9°','6'],
         ['D','39','28.5°','61.5°','255.5°','9°','6'],
         ['E','35','36°','54°','260°','10°','5']],[40,48,70,88,90,58,122])
-    p('For one-based slot i, φ = first azimuth − (i − 1) pitch. Let e denote elevation. Map the reference left and inferior directions to RAS by reversing X and Z. For focus I = (−30, 60, 0) mm, S denotes a source and u points inward.')
-    eq('v = (−cos e cos φ, cos e sin φ, sin e)','S = I + 401 v              u = −v')
-    p('E9 has φ = 180° and u ≈ (−0.809017, 0, −0.587785). E18 has φ = 90° and u ≈ (0, −0.809017, −0.587785). Across all 201 rays, the maximum unit-length error is 2.22 × 10⁻¹⁶ and the largest focus residual is 2.84 × 10⁻¹⁴ mm.',True)
+    p('For one-based slot i, φ = first azimuth − (i − 1) pitch, measured from +X (patient right) toward +Y (anterior). Let e denote elevation above the axial plane. For focus I = (−30, 60, 0) mm, S denotes a source and u points inward.')
+    eq('v = (cos e cos φ, cos e sin φ, sin e)','S = I + 401 v              u = −v')
+    p('E9 has φ = 180°, a source on the patient’s left, and u ≈ (0.809017, 0, −0.587785). E18 has φ = 90° and u ≈ (0, −0.809017, −0.587785). Across all 201 rays, the maximum unit-length error is 2.22 × 10⁻¹⁶ and the largest focus residual is 2.84 × 10⁻¹⁴ mm.',True)
 
     page('Projection','From skin entry to beam depth')
     p('The head is centered at the MRI origin with semiaxes a = (80, 100, 80) mm. A central ray travels from S along the inward unit direction u. Dividing each coordinate by its corresponding semiaxis maps the ellipsoid onto a unit sphere.')
@@ -193,7 +223,7 @@ def build():
     table(['Source (mm)','Direction before normalization','Entry (mm)'],[
         ['(0, −200, 0)','(0, 1, 0)','(0, −100, 0)'],['(0, 0, 200)','(0, 0, −1)','(0, 0, 80)'],
         ['(120, 0, 160)','(−3, 0, −4)','(48, 0, 64)'],['(200, 100, 0)','(−1, 0, 0)','(0, 100, 0)']],[140,233,143])
-    p('The largest residual in the ellipsoid equation is 1.40 × 10⁻¹⁴. Focus depth ranges from 27.01 mm for A30 to 163.19 mm for A3.')
+    p('The largest residual in the ellipsoid equation is 1.40 × 10⁻¹⁴. Focus depth ranges from '+f'{focus.min():.2f} mm for {ids[focus.argmin()]} to {focus.max():.2f} mm for {ids[focus.argmax()]}.')
     sub('Project an arbitrary point P')
     eq('h = (P − E) · u        Q = E + h u        r = ||P − Q||')
     p('Depth h is signed. Upstream points project to negative h. Radial distance r is the length of the perpendicular to the full line. A separate head mask excludes tissue-exterior points, including positions past the exit.')
@@ -209,7 +239,8 @@ def build():
        'F(a,x) = a² arccos(x/a) − x √(a² − x²)',
        'A(z) = F(a,x) + F(b,d − x)     V = 2 ∫ A(z) dz,  0 to R')
     p('Adaptive quadrature splits where the overlap changes regime. Independent annular integration checks five offsets. Coaxial equal radii give 4500π mm³. A coaxial 9 mm cylinder gives 2196π mm³. External tangency at 30 mm gives zero.')
-    p('The screen keeps 122 beams active. A29 has the smallest positive overlap (2.94 mm³) and E7 the largest (13,385.23 mm³). At full support all 201 overlap because even the center-to-focus distance √1400 ≈ 37.42 mm is less than 15 + 22.5 mm. The geometric rank alone cannot establish the OAR dose.')
+    p(f'The screen keeps {nb} beams active. {ids[order[0]]} has the smallest positive overlap ({vol[order[0]]:.2f} mm³) and {ids[order[-1]]} the largest ({vol[order[-1]]:,.2f} mm³).'
+      ' At full support all 201 overlap because even the center-to-focus distance √1400 ≈ 37.42 mm is less than 15 + 22.5 mm. The geometric rank alone cannot establish the OAR dose.')
 
     page('Point dose','Checking the dose sum')
     p('Each point receives the sum of contributions from active beams. Each term uses its own depth and radius. Multiplying Gy/min by minutes and two dimensionless factors gives Gy. The binary mask is applied before computing projections.')
@@ -222,16 +253,16 @@ def build():
         ['Both beams at origin','1.30','0.009863 Gy'],['Both blocked','0','0 Gy']],[220,140,156])
     sub('One minute at the assigned geometry')
     table(['Location','MRI coordinates (mm)','Dose'],[
-        ['Target center','(−30, 60, 0)','0.738269 Gy'],['Target edge toward +X','(−15, 60, 0)','0.491728 Gy'],
-        ['OAR center','(0, 50, 20)','0 Gy'],['Head center','(0, 0, 0)','0.018948 Gy']],[200,185,131])
-    p('At the focus every active radial factor is one. All central depths exceed 20 mm, so the summed factor reduces to 1.1 N − Σ hᵢ/200 for N active beams. Using Euclidean entry-to-focus lengths yields 0.738269052746 Gy, agreeing with the projected sum.')
+        ['Target center','(−30, 60, 0)',f'{one[0]:.6f} Gy'],['Target edge toward +X','(−15, 60, 0)',f'{one[1]:.6f} Gy'],
+        ['OAR center','(0, 50, 20)',f'{one[2]:.6g} Gy'],['Head center','(0, 0, 0)',f'{one[3]:.6f} Gy']],[200,185,131])
+    p('At the focus every active radial factor is one. All central depths exceed 20 mm, so the summed factor reduces to 1.1 N − Σ hᵢ/200 for N active beams. Using Euclidean entry-to-focus lengths yields '+f'{RATE*(1.1*nb-focus[act].sum()/200):.9f}'+' Gy, agreeing with the projected sum.')
     p('The OAR center receives zero because its distance from every active axis exceeds the radial support. This result does not extend to the near side of the organ. The full field check on page 10 captures that difference.',True)
 
     page('Sampling','Choosing the sampling resolution')
     p('The region spans X from −65 to 15, Y from 25 to 95 and Z from −35 to 35 mm. Round bounds outward to an isocenter-anchored grid and retain only in-head nodes. The box includes both volumes and the 35 mm radius shell, where 15 + 20 mm measures distance from the target center.')
     sub('Use separate samples for extrema and volume fractions')
     p('Project a nested grid on the six faces of a cube radially onto each sphere. Keep shared edges only once. Compare Cartesian and surface extrema, excluding exterior shell points. Use only equally weighted Cartesian nodes for volume statistics.')
-    p('At the common focus, define q = P − I. Reuse each entry-to-focus length L and compute h = L + q·u and r² = ||q||² − (q·u)². Process 4,096 points at a time. One 122-column double-precision block occupies about 3.8 MiB. Depths within 10⁻¹⁰ mm of entry are set to zero to preserve the surface response.')
+    p('At the common focus, define q = P − I. Reuse each entry-to-focus length L and compute h = L + q·u and r² = ||q||² − (q·u)². Process 4,096 points at a time. One '+f'{nb}'+'-column double-precision block occupies about '+f'{4096*nb*8/2**20:.1f}'+' MiB. Depths within 10⁻¹⁰ mm of entry are set to zero to preserve the surface response.')
     sub('One-minute convergence check')
     cv=rows('convergence.csv')
     table(['Step','Tissue nodes','PTV min','OAR max','Shell max','Run time'],
@@ -239,7 +270,7 @@ def build():
           [64,100,88,88,88,88])
     p('Dose values are in Gy. Times include grid creation, evaluation and summaries on the test machine. The counts exclude the separate boundary samples. Later local refinement explains small changes in the final values.',True)
     sub('What the finer mesh changed')
-    p('At 1 mm the Cartesian OAR maximum is 0.077876 Gy. Including the boundary raises it to 0.081509 Gy. Halving the spacing again changes the combined maximum by about 0.114% and the shell maximum by 0.004%. The sampled PTV minimum stays unchanged.')
+    p(f"At 1 mm the Cartesian OAR maximum is {float(conv[1.]['oar_grid']):.6f} Gy. Including the boundary raises it to {float(conv[1.]['oar_check']):.6f} Gy. Halving the spacing again changes the combined maximum by about {change('oar_check'):.3f}% and the shell maximum by {change('shell_check'):.3f}%. The sampled PTV minimum changes by {change('ptv_check'):.4f}%.")
     p('Use 4 mm for debugging, 2 mm for comparisons, 1 mm for routine checks and 0.5 mm for the final field. The final run also tests nine successively smaller neighborhoods around the 32 most extreme surface samples per region. This search can miss extrema between samples.')
 
     page('Field','Baseline field at 30 mm')
@@ -261,20 +292,22 @@ def build():
         [label,'(' + ', '.join(f'{v:.2f}' for v in z['point_mm']) + ')',f"{z['dose_Gy']:.3f} Gy"]
         for label,z in [('Target minimum',pt),('OAR maximum',oa),('In-head shell maximum',sh)]],[163,241,112])
     p('The OAR grid peak is lower than the refined boundary peak. This explains why the histogram can reach zero before the reported maximum. The shell check includes 317,344 in-head surface nodes before refinement.')
-    p('The independent point routine agreed within 10⁻¹² Gy at all three locations. The shell is only 0.317 Gy below its limit. The geometric assumptions and discrete sampling make this the most sensitive upper-bound result.',True)
+    p('The independent point routine agreed within 10⁻¹² Gy at all three locations. The shell is only '+f"{sh['margin_Gy']:.3f}"+' Gy below its limit. The geometric assumptions and discrete sampling make this the most sensitive upper-bound result.',True)
 
     page('Comparison','Reopening beams at 30 mm')
-    p('First set the focus to 40 Gy. The resulting 54.18 simulated minutes deliver only 21.05 Gy at the lowest sampled target point. Dividing 40 Gy by the minimum target rate instead gives 102.964705 minutes. More time would raise the internal dose with no improvement in sampled coverage.')
+    p(f"First set the focus to 40 Gy. The resulting {float(tc[0]['minutes']):.2f} simulated minutes deliver only {float(tc[0]['ptv_min']):.2f} Gy at the lowest sampled target point. Dividing 40 Gy by the minimum target rate instead gives {float(tc[1]['minutes']):.6f} minutes. More time would raise the internal dose with no improvement in sampled coverage.")
     image('adjustment/tradeoff.png',476)
-    p('Starting with 122 active beams, add one beam at a time in ascending overlap order. Recompute the minimum covering interval for each mask using cumulative point contributions. Of 80 masks tested on the same mesh, 48 meet all sampled limits. Shading marks the rest.',True)
+    p(f"Starting with {nb} active beams, add one beam at a time in ascending overlap order. Recompute the minimum covering interval for each mask using cumulative point contributions. Of {len(sweep)} masks tested on the same mesh, {sum(int(r['passes']) for r in sweep)} meet all sampled limits. Shading marks the rest.",True)
     sub('Selected comparisons after local surface refinement')
     table(['Active','Minutes','PTV min','PTV mean','OAR max','Shell max'],
-          [[str(122+int(r['unblocked']))]+[f"{float(r[k]):.3f}" for k in ('minutes','ptv_min','ptv_mean','oar_max','shell_max')] for r in rows('adjustment/refined.csv')],
+          [[str(nb+int(r['unblocked']))]+[f"{float(r[c]):.3f}" for c in ('minutes','ptv_min','ptv_mean','oar_max','shell_max')] for r in refined.values()],
           [60,90,86,96,92,92])
-    p('Doses are in Gy. With 168 beams the mean falls by 1.65 Gy and the shell maximum by 4.84 Gy. The OAR maximum rises by 7.08 Gy. With 170 beams the refined OAR maximum exceeds 16 Gy by 0.006 Gy. Rounding to one decimal place would hide that violation.')
-    p('Holding width fixed cannot establish which diameter minimizes excess target dose. The next comparison repeats the mask construction and time calculation independently for every width.')
+    nxt=refined.get(k+1)
+    p(f"Doses are in Gy. With {nb+k} beams the mean falls by {pt['mean_Gy']-final['ptv']['mean_Gy']:.2f} Gy and the shell maximum by {sh['dose_Gy']-final['shell']['dose_Gy']:.2f} Gy. The OAR maximum rises by {final['oar']['dose_Gy']-oa['dose_Gy']:.2f} Gy."
+      +(f" With {nb+k+1} beams the refined OAR maximum exceeds 16 Gy by {float(nxt['oar_max'])-16:.3f} Gy." if nxt else ''))
+    p('Time and blocking therefore reach every limit. The assignment treats extra segments, extra isocenters and new collimators as progressively costlier measures to avoid. The next pages check what a diameter change would add.')
     page('Diameter','Comparing beam diameters')
-    p('Define the diameter D at half maximum. The assignment specifies 2 mm steps but gives one profile. Assume proportional scaling, constant central rate and a screening radius D/2. The flat core ends at D/4 and the response vanishes at 3D/4. These assumptions affect the ranking.')
+    p('Define the diameter D at half maximum. The assignment allows 2 mm steps as its last, costliest measure but gives one profile. Assume proportional scaling, constant central rate and a screening radius D/2. The flat core ends at D/4 and the response vanishes at 3D/4. These assumptions affect the ranking.')
     eq('RDF(r, D) = min(1, max(0, 1.5 − 2r/D))',
        'T = 40 / minimum PTV rate     objective = mean PTV dose − 40')
     p('For each width, recalculate overlap and reopen cylinders in ascending overlap order. Reject zero coverage and any OAR or shell violation. The search covers 70 even widths from 2 to 140 mm. At 140 mm the flat core covers the entire 35 mm shell. This is a model search range, not a catalogue of available equipment.')
@@ -282,17 +315,18 @@ def build():
     table(['Width','Active','Mean','Peak','OAR max','Shell max'],
           [[r['diameter']+' mm',r['active']]+[f"{float(r[k]):.3f}" for k in ('ptv_mean','ptv_max','oar_max','shell_max')] for r in reversed(rows('diameters/by_diameter.csv'))],
           [75,70,87,87,98,99])
-    p('All doses are in Gy with 40 Gy target minimum. Each row shows the best qualifying ranked mask at that width. Of 11,260 mask and width combinations on a 2 mm grid, only five widths qualified. Their 370 combinations were retested at 0.5 mm. The target mean falls with increasing width over this feasible range. No 34 mm mask met both ceilings.',True)
+    p(f'All doses are in Gy with 40 Gy target minimum. Each row shows the best qualifying ranked mask at that width. Of {screened:,} mask and width combinations on a 2 mm grid, only {len(widths)} widths qualified. Their {retested} combinations were retested at 0.5 mm. The target mean falls with increasing width over this feasible range. No {widths[-1]+2} mm mask met both ceilings.',True)
 
-    page('Selection','What the selected model changes')
+    page('Selection',f'Why the {width} mm collimator is kept')
     image('diameters/slices.png',388)
-    p('At 32 mm, 113 axes initially pass the geometric screen. Reopening 27 in order leaves 61 blocked. The selected mask covers all 113,081 target grid points. The OAR mean is 0.828 Gy. The maximum occurs near the target-facing surface.')
-    table(['Target measure','30 mm original','32 mm selected'],[
-        ['Mean dose','64.56 Gy','59.45 Gy'],['Grid peak','77.64 Gy','69.19 Gy'],
-        ['D95','49.42 Gy','47.83 Gy'],['Volume ≥ 40 Gy','100%','100%']],[188,164,164])
-    p('After local refinement, reopening 26 instead of 27 gives a mean just 0.0017 Gy higher. A target-only check at 0.25 mm gives 59.4538 versus 59.4521 Gy. The difference is small relative to model uncertainty. The selected mask minimizes the stated score within the tested family only.',True)
+    p(f"At {width} mm, {nb} axes initially pass the geometric screen. Reopening {k} in order leaves {201-nf} blocked. The final mask covers all {final['ptv']['volume_nodes']:,} target grid points. The OAR mean is {final['oar']['mean_Gy']:.3f} Gy. The maximum occurs near the target-facing surface.")
+    table(['Target measure','Initial blocked plan',f'Final {width} mm plan'],[
+        ['Mean dose',f"{pt['mean_Gy']:.2f} Gy",f"{final['ptv']['mean_Gy']:.2f} Gy"],['Grid peak',f"{pt['grid_max_Gy']:.2f} Gy",f"{final['ptv']['grid_max_Gy']:.2f} Gy"],
+        ['D95',f"{pt['D95_Gy']:.2f} Gy",f"{final['ptv']['D95_Gy']:.2f} Gy"],['Volume ≥ 40 Gy',f"{pt['V40_percent']:.0f}%",f"{final['ptv']['V40_percent']:.0f}%"]],[188,164,164])
+    p(f"A {alt['diameter']} mm collimator would lower the target mean by a further {final['ptv']['mean_Gy']-float(alt['ptv_mean']):.2f} Gy. The assignment makes a collimator change the last resort, after segments and isocenters, so it is not adopted. A target-only check at 0.25 mm gives {float(sens[k]['ptv_mean']):.4f} Gy for the final mask"
+      +(f" and {float(sens[k-1]['ptv_mean']):.4f} Gy with one fewer beam reopened." if k-1 in sens else '.'),True)
 
-    page('Verification','Checking the selected field')
+    page('Verification','Checking the final field')
     p('The final field was recomputed at 0.5 mm across the complete tissue box. The histograms use volume nodes only. Surface extrema are checked separately to avoid weighting boundary points as extra tissue.')
     image('diameters/dvh.png')
     sub('Location of each limiting sample')
@@ -301,17 +335,17 @@ def build():
             f"{final[key]['dose_Gy']:.3f} Gy",f"{final[key]['margin_Gy']:.3f} Gy"]
            for label,key in [('Target minimum','ptv'),('OAR maximum','oar'),('Shell maximum','shell')]],
           [122,202,95,97])
-    p('Recomputing these points using entry-based projections and the 32 mm radial lookup table confirms the field results. The OAR grid peak is 15.18 Gy. Extending the check to the spherical boundary raises it to 15.37 Gy. The remaining margin at that location is 0.63 Gy.')
-    sub('Why a different objective can change the answer')
-    p('The 32 mm model lowers mean target dose by 5.12 Gy compared with the original mask, but increases the OAR peak by 6.97 Gy. Compared with the lowest-mean 30 mm mask, it reduces the target mean by 3.47 Gy and the OAR peak by 0.12 Gy, while raising the shell maximum by 2.72 Gy.')
-    p('The comparison uses the prescribed ceilings as constraints. Weighting organ dose or fall-off more heavily could change which mask is preferable. The calibrated diameter response and source layout are unavailable for this classroom exercise.',True)
+    p(f"Recomputing these points using entry-based projections and the {width} mm radial lookup table confirms the field results. The OAR grid peak is {final['oar']['grid_max_Gy']:.2f} Gy. Extending the check to the spherical boundary raises it to {final['oar']['dose_Gy']:.2f} Gy. The remaining margin at that location is {final['oar']['margin_Gy']:.2f} Gy.")
+    sub('Why the costlier measures are not used')
+    p(f"One segment at one isocenter with the nominal collimator meets all three limits, so extra segments, isocenters or collimators would add complexity without being required. Compared with the initial blocked plan, the final mask lowers the mean target dose by {pt['mean_Gy']-final['ptv']['mean_Gy']:.2f} Gy and the fall-off maximum by {sh['dose_Gy']-final['shell']['dose_Gy']:.2f} Gy, but raises the OAR peak by {final['oar']['dose_Gy']-oa['dose_Gy']:.2f} Gy within its ceiling.")
+    p(f"The comparison uses the prescribed ceilings as constraints. Weighting organ dose more heavily would favour the initial blocked plan, which keeps {oa['margin_Gy']:.2f} Gy of OAR margin. The calibrated diameter response is unavailable for this classroom exercise.",True)
 
     page('Record','Selected configuration and audit trail')
     table(['Course model parameter','Selected value'],[
         ['Focus in MRI RAS','(−30, 60, 0) mm'],['Exposure segments / foci','1 / 1'],
-        ['Simulated interval',f"{final['minutes']:.9f} min"],['Half-maximum diameter','32 mm, radial support through 24 mm'],
-        ['Final mask','140 active, 61 blocked'],['Full configuration','results/diameters/selected.json']],[198,318])
-    p('A single focus and segment suffice in this model. The 32 mm choice favors lower target excess while respecting both limits. A different priority, such as the smallest OAR peak, can favor a different configuration. Sampling, ranked additions and the assumed profile limit the conclusion.')
+        ['Simulated interval',f"{final['minutes']:.9f} min"],['Half-maximum diameter',f'{width} mm (nominal), radial support through {0.75*width:g} mm'],
+        ['Final mask',f'{nf} active, {201-nf} blocked'],['Full configuration','results/diameters/selected.json']],[198,318])
+    p('A single focus, a single segment and the nominal collimator suffice in this model. Among passing ranked masks, the plan has the lowest mean target dose. A different priority, such as the smallest OAR peak, would favour the initial blocked plan. Sampling, ranked additions and the assumed profile limit the conclusion.')
     sub('Reproduce the comparison')
     eq('python -m pip install -r requirements.txt','python demo_flow.py --batch','python -m unittest discover -s tests -v')
     p('Use python demo_flow.py for the interactive demonstration. The results folder contains the complete beam mask, both simulated fields, the convergence study, the fixed-width comparison and the diameter sweep in results/diameters. See README.md for file formats and command options.')
@@ -319,7 +353,7 @@ def build():
     p('[1] CISC/CMPE 330. Gamma Knife Radiosurgery Treatment Planning. Assignment pp. 1–8 and grading tables. The reference folder contains the supplied PDF. Patient geometry, course constraints, annotated fiducials and response graphs come from this document.',True)
     p('[2] International Atomic Energy Agency. IAEA-TECDOC-1340, cobalt-60 entry. Half-life used in the decay calculation is 5.2714 years.',True)
     link('IAEA publication, cobalt-60 data','https://www-pub.iaea.org/MTCD/Publications/PDF/te_1340_web.pdf#page=48')
-    p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the reference layout. The first-slot convention and RAS adaptation are documented on page 4.',True)
+    p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the ring layout, which the course’s interactive 3D scene confirms beam by beam. The slot convention is documented on page 4.',True)
     link('Source geometry, arXiv physics/0406142','https://arxiv.org/pdf/physics/0406142')
     finish()
     pdf.save()

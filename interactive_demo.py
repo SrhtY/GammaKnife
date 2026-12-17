@@ -148,14 +148,16 @@ def walkthrough(plots=True):
         print('Change plane or move the offset slider. Close the viewer to see the histograms.')
         slice_view()
     display('baseline/dvh.png',plots)
-    stage(9,'Compare the 30 mm baseline and the diameter sweep')
+    stage(9,'Reopen beams at 30 mm, then check whether a diameter change is needed')
+    plan=json.loads((OUT/'diameters/selected.json').read_text())
     records={r['unblocked']:r for r in rows('adjustment/sweep.csv')}
-    rec=ask('Number reopened in the saved mesh comparison (0 to 79)','46',lambda t:records[t])
+    best=plan['reopened'] if plan['diameter_at_half_max_mm']==plan.get('nominal_diameter_mm',30) else 0
+    rec=ask(f'Number reopened in the saved mesh comparison (0 to {len(records)-1})',str(best),
+            lambda t:records[t])
     print('Active:',rec['active'],' Sampled OAR / shell maxima: %.3f / %.3f Gy' %
           (float(rec['oar_max']),float(rec['shell_max'])))
     display('adjustment/tradeoff.png',plots)
     options={r['diameter']:r for r in rows('diameters/by_diameter.csv')}
-    plan=json.loads((OUT/'diameters/selected.json').read_text())
     print('Best qualifying ranked masks | 40 Gy target minimum')
     print('Width (mm)   Active    Mean target    Max OAR    Max shell (Gy)')
     for d in sorted(options,key=int):
@@ -166,7 +168,7 @@ def walkthrough(plots=True):
     r=ask('Inspect qualifying width (mm)',str(chosen),lambda t:options[t])
     print(f"{r['diameter']} mm: {r['reopened']} reopened, {r['active']} active. "
           f"Target peak {float(r['ptv_max']):.3f} Gy.")
-    print(f'Selected {chosen} mm for the lowest mean target dose within the sampled limits.')
+    print(f'Selected {chosen} mm. {plan["selection"]}')
     display('diameters/comparison.png',plots)
     if plots:
         print('Selected field. Close the window to see the final histograms.')

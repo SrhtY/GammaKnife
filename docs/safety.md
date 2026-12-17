@@ -6,7 +6,7 @@ For a source S and unit direction u the offset d is |(C−S) × u|. Take z along
 
 A coaxial beam with r=R covers the whole sphere, 4500π mm³. For r=9 and R=15 subtract the uncovered 12 mm effective-radius term to obtain 4π(15³−12³)/3 = 2196π mm³. At d=30 mm with r=R=15 the surfaces touch at one point, contributing zero volume. We treat tangency as zero overlap.
 
-The PDF marks 15 mm at half maximum and 22.5 mm at zero response. The initial screen uses the half-maximum radius, giving 122 active beams and 79 blocked. Every slice loses or maintains shared area as d increases, explaining the ordering. Positive intersections are sorted from smallest to largest for reconsideration. The full-support alternative blocks all 201 because the largest possible offset through the focus is √1400 mm, less than 15 + 22.5 mm. Retain the full radial profile for dose calculations. The geometric ranking alone cannot establish compliance with the OAR limit.
+The PDF marks 15 mm at half maximum and 22.5 mm at zero response. The initial screen uses the half-maximum radius, giving 118 active beams and 83 blocked. A20 is the first to reconsider (2.94 mm³) and E29 the last (13,385.23 mm³). Every slice loses or maintains shared area as d increases, explaining the ordering. Positive intersections are sorted from smallest to largest for reconsideration. The full-support alternative blocks all 201 because the largest possible offset through the focus is √1400 mm, less than 15 + 22.5 mm. Retain the full radial profile for dose calculations. The geometric ranking alone cannot establish compliance with the OAR limit.
 
 Run python safety_demo.py to regenerate the chart and beam_safety.csv. Rank 1 is the first blocked beam to reconsider. Empty ranks denote initially active beams.
 

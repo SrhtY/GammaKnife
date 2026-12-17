@@ -28,13 +28,14 @@ class SafetyTests(unittest.TestCase):
     def test_ranking(self):
         ids,s,u = beams()
         d,v,active,order = rank_beams(s,u)
-        self.assertEqual(active.sum(),122)
+        self.assertEqual(active.sum(),118)
         self.assertTrue(np.all(v[active]==0))
         self.assertTrue(np.all(v[order]>0))
         self.assertTrue(np.all(np.diff(v[order])>=0))
         self.assertTrue(np.all(np.diff(d[order])<=1e-9))
         self.assertEqual(set(order),set(np.flatnonzero(~active)))
-        self.assertEqual(ids[order[-1]],'E7')
+        self.assertEqual(ids[order[0]],'A20')
+        self.assertEqual(ids[order[-1]],'E29')
         self.assertFalse(rank_beams(s,u,r=SUPPORT_RADIUS)[2].any())
 
     def test_invalid(self):

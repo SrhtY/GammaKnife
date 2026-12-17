@@ -1,15 +1,25 @@
 # Author: Serhat Yaylacam
 import unittest
+from pathlib import Path
 import numpy as np
 from beam_geometry import beams, skin_entry, AXES, ISO, DISTANCE
+
+MATERIAL = Path(__file__).resolve().parents[1]/'material'
 
 
 class GeometryTests(unittest.TestCase):
     def test_directions(self):
-        # Artificial ring places sources on +X, +Y, -X, -Y.
+        # Artificial ring at azimuths 180, 90, 0, -90 places sources on -X, +Y, +X, -Y.
         _,s,u = beams((0,0,0),[('T',0,180,90,())],200)
-        np.testing.assert_allclose(u,[[-1,0,0],[0,-1,0],[1,0,0],[0,1,0]],atol=1e-14)
+        np.testing.assert_allclose(u,[[1,0,0],[0,-1,0],[-1,0,0],[0,1,0]],atol=1e-14)
         np.testing.assert_allclose(s,-200*u)
+
+    def test_course_scene(self):
+        # Directions read from the course's interactive 3D scene, in the same order.
+        ref = np.loadtxt(MATERIAL/'scene_beams.csv',delimiter=',',skiprows=4)
+        _,_,u = beams()
+        np.testing.assert_allclose(-u,ref[:,3:],atol=1e-8)
+        np.testing.assert_allclose(np.degrees(np.arccos(-u[:,2])),ref[:,1],atol=1e-6)
 
     def test_layout(self):
         ids,s,u = beams()
@@ -18,7 +28,7 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(len(np.unique(u.round(10),axis=0)),201)
         np.testing.assert_allclose(np.linalg.norm(u,axis=1),1,atol=1e-14,rtol=0)
         np.testing.assert_allclose(s+DISTANCE*u-ISO,0,atol=1e-12)
-        np.testing.assert_allclose(u[ids=='E9'][0],[-0.8090169944,0,-0.5877852523],atol=1e-9)
+        np.testing.assert_allclose(u[ids=='E9'][0],[0.8090169944,0,-0.5877852523],atol=1e-9)
         np.testing.assert_allclose(u[ids=='E18'][0],[0,-0.8090169944,-0.5877852523],atol=1e-9)
         p = skin_entry(s,u)
         np.testing.assert_allclose(np.sum((p/AXES)**2,axis=1),1,atol=1e-12,rtol=0)

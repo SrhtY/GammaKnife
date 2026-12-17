@@ -35,6 +35,6 @@ The write-ups in [docs](docs/) explain the derivations and modelling assumptions
 | Dose distribution and analysis | [dose_analysis.py](dose_analysis.py) and [dose_figures.py](dose_figures.py) | [Baseline slices](results/baseline/slices.png) and [dose-volume histograms](results/baseline/dvh.png) |
 | Beam blocking and diameter selection | [adjustment.py](adjustment.py) and [diameter.py](diameter.py) | [Blocking comparison](results/adjustment/tradeoff.png), [diameter comparison](results/diameters/comparison.png) and [selected configuration](results/diameters/selected.json) |
 
-The [full assignment report](FINAL_REPORT.pdf) contains the derivations and results for all nine stages. Its first page maps the main questions to the sections that answer them. Pages 12–15 compare beam diameters and explain why the simulation selected 32 mm. The [source layout](docs/geometry.md) and [diameter response](docs/diameter.md) are coursework approximations.
+The [full assignment report](FINAL_REPORT.pdf) contains the derivations and results for all nine stages. Its first page maps the main questions to the sections that answer them. Pages 11–15 adjust the plan with irradiation time and beam blocking, in the assignment's priority order, and explain why the nominal 30 mm collimator is kept. The [source layout](docs/geometry.md) is checked beam by beam against the course's interactive 3D scene ([material/scene_beams.csv](material/scene_beams.csv)). The [diameter response](docs/diameter.md) is a coursework approximation.
 
 Author: Serhat Yaylacam

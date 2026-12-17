@@ -27,8 +27,10 @@ def beams(isocenter=ISO, rings=RINGS, distance=DISTANCE):
             if i in missing:
                 continue
             p = np.deg2rad(first-(i-1)*pitch)
-            # Adapt the paper's left, anterior, inferior axes to RAS.
-            outward.append([-np.cos(e)*np.cos(p), np.cos(e)*np.sin(p), np.sin(e)])
+            # Azimuth p is measured in the MRI XY plane from +X (patient right)
+            # toward +Y (anterior). This reproduces all 201 sources of the course's
+            # interactive 3D scene (see material/scene_beams.csv and tests).
+            outward.append([np.cos(e)*np.cos(p), np.cos(e)*np.sin(p), np.sin(e)])
             labels.append(f'{ring}{i}')
     outward = np.asarray(outward)
     return np.array(labels), iso+distance*outward, -outward

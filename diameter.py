@@ -6,12 +6,14 @@ from pathlib import Path
 import numpy as np
 from beam_geometry import ISO, beams, skin_entry
 from beam_safety import rank_beams
-from dose_tables import daf_table, rdf_table, lookup, effective_rate
+from dose_tables import daf_table, rdf_table, lookup, effective_rate, RADIUS_MM
 from dose_analysis import REGIONS, RX, OUT, volume, analyze, boundary
 from sampling import grid, surface, inside_head, FocusField
 
 FOLDER=OUT/'diameters'
 WIDTHS=range(2,141,2)
+# The installed collimator: 30 mm full width at half maximum (RDF = 0.5 at 15 mm).
+NOMINAL=int(2*RADIUS_MM[2])
 
 
 def geometry(d):
@@ -129,7 +131,17 @@ def shortlist(fine,folder):
             best.append(optimal)
     save(folder/'refinement.csv',checked)
     save(folder/'by_diameter.csv',best)
-    return min(best,key=lambda x:(x['ptv_mean'],x['oar_max']))
+    return choose(best)
+
+
+def choose(best,nominal=NOMINAL):
+    """Follow the assignment's priority order: time and blocking come first and a
+    different collimator is the costliest measure. Keep the nominal width whenever
+    one of its ranked masks passes. Otherwise step away from it in 2 mm increments
+    and take the closest passing width (lower mean target dose breaks a tie)."""
+    if not best:
+        raise ValueError('No qualifying diameters')
+    return min(best,key=lambda x:(abs(x['diameter']-nominal),x['ptv_mean'],x['oar_max']))
 
 
 def finalize(winner,folder):
@@ -143,15 +155,21 @@ def finalize(winner,folder):
     np.testing.assert_allclose([m['minutes'],m['ptv']['mean_Gy'],m['oar']['dose_Gy'],m['shell']['dose_Gy']],
                                [winner[k] for k in ('minutes','ptv_mean','oar_max','shell_max')],rtol=1e-10)
     save(folder/'mask.csv',[dict(id=a,active=int(b)) for a,b in zip(ids,mask)])
+    nominal=winner['diameter']==NOMINAL
     plan=dict(model='CISC 330 coursework simulation only',isocenter_mm=list(ISO),segments=1,
-              diameter_at_half_max_mm=winner['diameter'],reopened=winner['reopened'],
+              diameter_at_half_max_mm=winner['diameter'],nominal_diameter_mm=NOMINAL,
+              reopened=winner['reopened'],
               minutes=m['minutes'],active_ids=ids[mask].tolist(),blocked_ids=ids[~mask].tolist(),
-              metrics=m,selection='Lowest mean target dose among feasible ranked masks after refinement.')
+              metrics=m,selection=('Nominal collimator kept: irradiation time and beam blocking meet every '
+                                   'limit, so no costlier measure is needed. Lowest mean target dose among '
+                                   'passing ranked masks after refinement.') if nominal else
+                                  ('The nominal collimator has no passing ranked mask. Closest passing width '
+                                   'in 2 mm steps, lowest mean target dose among its passing ranked masks.'))
     (folder/'selected.json').write_text(json.dumps(plan,indent=2)+'\n')
 
 
-def sensitivity(folder):
-    """Compare close 32 mm finalists on a denser target-only grid."""
+def sensitivity(folder,winner):
+    """Compare the selected mask and its predecessor on a denser target-only grid."""
     c=np.asarray(ISO)
     r=REGIONS[0][2]
     step=.25
@@ -159,11 +177,12 @@ def sensitivity(folder):
     q=np.column_stack(np.nonzero(x[:,None,None]**2+x[None,:,None]**2+x[None,None,:]**2<=r*r))
     pts=c+x[q]
     records=[]
-    for k in (26,27):
-        _,_,field=candidate(32,k)
+    d,k0=winner['diameter'],winner['reopened']
+    for k in sorted({max(k0-1,0),k0}):
+        _,_,field=candidate(d,k)
         vals=field(pts)
         low=min(vals.min(),boundary(field,c,r,step,True)[1])
-        records.append(dict(diameter=32,reopened=k,step=step,nodes=len(pts),
+        records.append(dict(diameter=d,reopened=k,step=step,nodes=len(pts),
                             ptv_mean=vals.mean()*RX/low,minutes=RX/low))
     save(folder/'sensitivity.csv',records)
 
@@ -210,7 +229,7 @@ def generate(folder=FOLDER):
     save(folder/'fine.csv',fine)
     winner=shortlist(fine,folder)
     finalize(winner,folder)
-    sensitivity(folder)
+    sensitivity(folder,winner)
     figures(folder)
 
 
