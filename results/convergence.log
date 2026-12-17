@@ -1,4 +1,5 @@
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+AI assistance: Claude (Anthropic)
 
 {'step_mm': 4.0, 'domain': 'box', 'nodes': 6527, 'ptv_nodes': 251, 'ptv_grid': 0.3803747825250994, 'ptv_mean': 0.5924872232964685, 'ptv_surface_count': 386, 'ptv_outside_count': 0, 'ptv_surface': 0.3762807183421501, 'ptv_check': 0.3762807183421501, 'oar_nodes': 228, 'oar_grid': 0.04704405896882581, 'oar_mean': 0.002384175445992957, 'oar_surface_count': 386, 'oar_outside_count': 0, 'oar_surface': 0.07789830753043214, 'oar_check': 0.07789830753043214, 'shell_surface_count': 4961, 'shell_outside_count': 1185, 'shell_surface': 0.17960850170750886, 'shell_check': 0.17960850170750886, 'seconds': 0.1158897919813171}
 {'step_mm': 2.0, 'domain': 'box', 'nodes': 47830, 'ptv_nodes': 1791, 'ptv_grid': 0.3803747825250994, 'ptv_mean': 0.605262403776438, 'ptv_surface_count': 1538, 'ptv_outside_count': 0, 'ptv_surface': 0.3762807183421501, 'ptv_check': 0.3762807183421501, 'oar_nodes': 1791, 'oar_grid': 0.07492256750720395, 'oar_mean': 0.0024020054514396825, 'oar_surface_count': 1538, 'oar_outside_count': 0, 'oar_surface': 0.08021224388250803, 'oar_check': 0.08021224388250803, 'shell_surface_count': 19840, 'shell_outside_count': 4738, 'shell_surface': 0.17977826262984728, 'shell_check': 0.17977826262984728, 'seconds': 0.6217444170033559}

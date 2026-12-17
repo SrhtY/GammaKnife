@@ -1,5 +1,11 @@
 {
   "model": "CISC 330 coursework simulation only",
+  "authors": [
+    "Serhat Yaylacam",
+    "Elisa Goncalves",
+    "Akshay Kapal"
+  ],
+  "ai_assistance": "Claude (Anthropic)",
   "isocenter_mm": [
     -30.0,
     60.0,

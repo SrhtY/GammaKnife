@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Spatial sampling and convergence for the CISC 330 model, millimetres."""
 from pathlib import Path
 import csv

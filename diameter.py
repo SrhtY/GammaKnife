@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Compare full widths at half maximum for the simplified classroom case."""
 import csv
 import json
@@ -9,6 +10,7 @@ from beam_safety import rank_beams
 from dose_tables import daf_table, rdf_table, lookup, effective_rate, RADIUS_MM
 from dose_analysis import REGIONS, RX, OUT, volume, analyze, boundary
 from sampling import grid, surface, inside_head, FocusField
+from authorship import AUTHORS, AI_ASSISTANCE
 
 FOLDER=OUT/'diameters'
 WIDTHS=range(2,141,2)
@@ -156,7 +158,8 @@ def finalize(winner,folder):
                                [winner[k] for k in ('minutes','ptv_mean','oar_max','shell_max')],rtol=1e-10)
     save(folder/'mask.csv',[dict(id=a,active=int(b)) for a,b in zip(ids,mask)])
     nominal=winner['diameter']==NOMINAL
-    plan=dict(model='CISC 330 coursework simulation only',isocenter_mm=list(ISO),segments=1,
+    plan=dict(model='CISC 330 coursework simulation only',authors=list(AUTHORS),ai_assistance=AI_ASSISTANCE,
+              isocenter_mm=list(ISO),segments=1,
               diameter_at_half_max_mm=winner['diameter'],nominal_diameter_mm=NOMINAL,
               reopened=winner['reopened'],
               minutes=m['minutes'],active_ids=ids[mask].tolist(),blocked_ids=ids[~mask].tolist(),

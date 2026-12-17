@@ -16,4 +16,6 @@ For the baseline, the passing candidate with lowest sampled target mean and the 
 
 Irradiation time and blocking, the first two measures in the assignment's priority order, already meet every limit at the nominal 30 mm width. The final plan therefore reopens 46 beams (164 active) with one segment, one isocenter and the nominal collimator. It is saved in results/diameters/selected.json and matches candidate_46. The initial blocked mask remains available in fixed_width.json. The [diameter search](diameter.md) records what a costlier collimator change would add, and why it is not adopted.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

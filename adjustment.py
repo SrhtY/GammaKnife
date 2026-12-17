@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Ranked mask comparison for the simplified CISC 330 exercise only."""
 import csv
 import json
@@ -9,6 +10,7 @@ from beam_safety import rank_beams, BEAM_RADIUS
 from point_dose import contributions
 from dose_analysis import REGIONS, RX, OUT, volume, analyze
 from sampling import grid, surface, inside_head, FocusField
+from authorship import AUTHORS, AI_ASSISTANCE
 
 
 def prefix_rates(points,e,u,active,order):
@@ -123,7 +125,8 @@ def summary(data,output=OUT/'adjustment',show=False):
     ids,mask,_=configuration(0)
     if not all(base[k]['passes'] for k in ['ptv','oar','shell']):
         raise ValueError('Review required: baseline does not pass')
-    final=dict(model='CISC 330 simplified simulation only',isocenter_mm=list(ISO),
+    final=dict(model='CISC 330 simplified simulation only',authors=list(AUTHORS),
+               ai_assistance=AI_ASSISTANCE,isocenter_mm=list(ISO),
                segments=1,diameter_at_half_max_mm=2*BEAM_RADIUS,
                minutes=base['minutes'],active_ids=ids[mask].tolist(),blocked_ids=ids[~mask].tolist(),
                metrics=base,selection='Reference only. See results/diameters/selected.json for the final model.')

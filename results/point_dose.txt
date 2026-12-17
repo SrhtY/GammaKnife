@@ -1,4 +1,5 @@
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+AI assistance: Claude (Anthropic)
 
 Simulated dose in Gy for one minute, 118 active beams
 isocenter 0.714389982933

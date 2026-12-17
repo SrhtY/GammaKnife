@@ -10,4 +10,6 @@ For q = point minus focus and unit direction u, depth equals the entry-to-focus 
 
 Use 4 mm for debugging, 2 mm for preliminary comparisons, 1 mm for routine analysis and 0.5 mm for final checks. Relative changes between successive resolutions are empirical evidence only. Sampled extrema do not certify continuous bounds. Repeat the checks after changing the beam mask or focus.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

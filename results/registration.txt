@@ -1,4 +1,5 @@
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+AI assistance: Claude (Anthropic)
 
 [[ 1.00000000e+00 -2.17419108e-06  3.83413870e-07  8.59358527e-05]
  [ 2.20773935e-06  9.84804242e-01 -1.73668087e-01 -1.47729670e-03]

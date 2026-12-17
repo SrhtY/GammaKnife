@@ -1,3 +1,5 @@
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 # Beam sources read from Gamma-Knife-Interacive-3D-Scene.html (course material).
 # The scene draws each beam from its source to a focus at (-32.34, 57.29, 0) mm, 401 mm away.
 # Columns: scene order, polar angle from +Z (deg), azimuth from +X toward +Y (deg), outward unit vector.

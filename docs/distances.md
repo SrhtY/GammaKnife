@@ -10,4 +10,6 @@ For E = (48,0,64) and u = (−3,0,−4)/5, ten millimetres along u gives Q = (42
 
 Run python distance_demo.py for the exported checks. Tests compare radial values with the independent source-based cross product and check r²+h² = ‖P−E‖². All 201 entry points yield zero for both measures. At the common focus the greatest radial residual is below 5 × 10⁻¹⁴ mm.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)
