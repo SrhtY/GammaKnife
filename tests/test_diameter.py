@@ -2,8 +2,8 @@
 import unittest
 import json
 import numpy as np
-from diameter import (FOLDER, candidate, components, cumulative, geometry,
-                      screen, ISO, rdf_table, lookup)
+from diameter import (FOLDER, NOMINAL, candidate, choose, components, cumulative,
+                      geometry, screen, ISO, rdf_table, lookup)
 from point_dose import point_dose
 from adjustment import configuration
 
@@ -29,7 +29,16 @@ class DiameterTests(unittest.TestCase):
         _,a,_=configuration(46)
         _,b,_=candidate(30,46)
         np.testing.assert_array_equal(a,b)
-        self.assertEqual(geometry(32)[3].sum(),113)
+        self.assertEqual(geometry(32)[3].sum(),109)
+
+    def test_priority(self):
+        # Keep the nominal collimator whenever it passes, even if another width has a lower mean.
+        rows=[dict(diameter=d,ptv_mean=m,oar_max=15.) for d,m in [(24,90.),(30,63.),(32,59.)]]
+        self.assertEqual(NOMINAL,30)
+        self.assertEqual(choose(rows)['diameter'],30)
+        # Otherwise step away in 2 mm increments to the closest passing width.
+        self.assertEqual(choose([r for r in rows if r['diameter']!=30])['diameter'],32)
+        self.assertRaises(ValueError,choose,[])
 
     def test_neighbours(self):
         rows=screen([22,32,34])

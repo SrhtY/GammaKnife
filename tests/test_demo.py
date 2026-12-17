@@ -44,5 +44,5 @@ class DemoTests(unittest.TestCase):
         with patch('builtins.input',side_effect=['','','20 15','','E7','','','0 50 20','','','','','48','34','32']),redirect_stdout(output):
             demo.walkthrough(False)
         self.assertIn('Walkthrough complete',output.getvalue())
-        self.assertIn('Active: 170',output.getvalue())
-        self.assertIn('Selected 32 mm',output.getvalue())
+        self.assertIn('Active: 166',output.getvalue())
+        self.assertIn('Selected 30 mm',output.getvalue())
