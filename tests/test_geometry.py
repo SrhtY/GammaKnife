@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 import unittest
 from pathlib import Path
 import numpy as np
@@ -16,7 +17,8 @@ class GeometryTests(unittest.TestCase):
 
     def test_course_scene(self):
         # Directions read from the course's interactive 3D scene, in the same order.
-        ref = np.loadtxt(MATERIAL/'scene_beams.csv',delimiter=',',skiprows=4)
+        rows = [l for l in (MATERIAL/'scene_beams.csv').read_text().splitlines() if not l.startswith('#')]
+        ref = np.loadtxt(rows[1:],delimiter=',')
         _,_,u = beams()
         np.testing.assert_allclose(-u,ref[:,3:],atol=1e-8)
         np.testing.assert_allclose(np.degrees(np.arccos(-u[:,2])),ref[:,1],atol=1e-6)

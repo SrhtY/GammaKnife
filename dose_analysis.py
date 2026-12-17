@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Baseline dosimetry for the simplified course simulation only."""
 import csv
 import json

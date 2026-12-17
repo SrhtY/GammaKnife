@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Orthogonal MRI-coordinate sections and cumulative volume curves."""
 import json
 import numpy as np

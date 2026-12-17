@@ -37,4 +37,6 @@ The write-ups in [docs](docs/) explain the derivations and modelling assumptions
 
 The [full assignment report](FINAL_REPORT.pdf) contains the derivations and results for all nine stages. Its first page maps the main questions to the sections that answer them. Pages 11–15 adjust the plan with irradiation time and beam blocking, in the assignment's priority order, and explain why the nominal 30 mm collimator is kept. The [source layout](docs/geometry.md) is checked beam by beam against the course's interactive 3D scene ([material/scene_beams.csv](material/scene_beams.csv)). The [diameter response](docs/diameter.md) is a coursework approximation.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

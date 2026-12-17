@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Reproduce Stage 5 checks for every beam and export the measured distances."""
 import csv
 from pathlib import Path

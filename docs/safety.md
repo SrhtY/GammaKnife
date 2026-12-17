@@ -10,4 +10,6 @@ The PDF marks 15 mm at half maximum and 22.5 mm at zero response. The initial sc
 
 Run python safety_demo.py to regenerate the chart and beam_safety.csv. Rank 1 is the first blocked beam to reconsider. Empty ranks denote initially active beams.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

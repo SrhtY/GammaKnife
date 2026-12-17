@@ -10,4 +10,6 @@ Use a synthetic focus at the head origin. A beam entering at (80,0,0) along nega
 
 Run python point_demo.py to regenerate the one-minute examples and point_contributions.csv. At the assigned focus all radii are zero and the active depths are between 20 and 200 mm. A separate check uses the sum of Euclidean entry-to-focus lengths L in millimetres. The one-minute total is the reference rate times (1.1 N − L/200) for N active beams. Tests also compare four points against scalar formulas using cross products from the sources. These samples cannot establish whole-volume coverage, OAR maximum or fall-off. The interval is a normalization choice for software verification only.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

@@ -16,4 +16,6 @@ The course model has no specified diameter range. Use every positive even size t
 
 The final plan keeps the nominal profile: a flat radius of 7.5 mm, a 15 mm half-maximum radius and a 22.5 mm cutoff. Of 201 axes, 118 start active and 46 are reopened, leaving 164 active. Compared with the initial blocked plan, the mean falls from 64.50 to 62.92 Gy and the OAR peak rises from 8.55 to 15.80 Gy. The best 32 mm mask would lower the mean by a further 3.51 Gy, to 59.42 Gy. The 30 mm plan already passes, so that costlier change is not adopted. Only the ranked mask family was tested. The results neither prove a continuous global optimum nor validate a clinical plan.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

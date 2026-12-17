@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """CISC 330 classroom model, HW-Gamma-Knife pp. 5-7. Not for clinical use."""
 from pathlib import Path
 import argparse

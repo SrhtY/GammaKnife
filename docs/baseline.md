@@ -8,4 +8,6 @@ At 0.5 mm spacing the field contains 2,739,216 tissue nodes. The PTV and OAR eac
 
 Every sampled target point reaches 40 Gy. The target mean is 64.50 Gy, D95 is 49.38 Gy and the grid maximum is 77.56 Gy. The spread reflects the concentration near the common focus. With this mask, lowering time to reduce the central dose also lowers the minimum below prescription. The sampled OAR maximum is 8.55 Gy despite zero dose at its center. Its most exposed region lies on the side facing the target. The shell maximum is 19.12 Gy, leaving only 0.88 Gy below the 20 Gy bound. This initial plan already meets every limit. These are sampled values under the assumed source geometry and simplified profiles. They cannot establish continuous bounds or clinical suitability.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

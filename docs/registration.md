@@ -4,4 +4,6 @@ The input MRI table on page 2 is already expressed in RAS millimetres. The 0.5 m
 
 Fit the proper rigid map between the three interpolated frame points and the three measured diagonal markers. Transform all nine rod segments and find where their MRI z coordinates cross zero. The residuals test geometric agreement with the same scan used for estimation. Identity and translated 90-degree synthetic cases independently check the transformation convention. Positions use the complete homogeneous transform and directions use its rotation only. The planning scan has coincident frames.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

@@ -10,4 +10,6 @@ For perpendicular distance r in mm, RDF is one through 7.5 mm, (22.5 − r)/15 t
 
 The requested step is a maximum spacing. Inserting the knots preserves each linear segment exactly up to floating-point rounding. Independent piecewise formula checks cover 0.01 mm increments at four table resolutions. These tests verify the simplified model only.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)

@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """N-localizer registration for the CISC 330 simulation. All coordinates in mm."""
 import numpy as np
 

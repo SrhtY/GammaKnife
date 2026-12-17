@@ -1,4 +1,5 @@
-# Author: Serhat Yaylacam
+# Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+# AI assistance: Claude (Anthropic)
 """Build the report for the supplied case from results and documented derivations."""
 from pathlib import Path
 import csv
@@ -14,6 +15,7 @@ from beam_geometry import beams, skin_entry, ISO
 from beam_safety import rank_beams, OAR_CENTER
 from point_dose import point_dose, RATE
 from diameter import NOMINAL
+from authorship import AUTHORS, BYLINE, AI_LINE, AI_ASSISTANCE
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'results'
@@ -62,7 +64,7 @@ def finish():
     if y<39:
         raise ValueError('Page overflow '+str(num))
     box(48,42,W,1,'#CAD7E0')
-    txt(48,25,'Author: Serhat Yaylacam    /    Gamma Knife coursework simulation',8,'Body',SLATE)
+    txt(48,25,BYLINE+'    /    '+AI_LINE,8,'Body',SLATE)
     txt(480,25,'PAGE   %02d   /   15'%num,8,'Bold',TEAL)
     pdf.showPage()
 
@@ -125,7 +127,7 @@ def build():
     num=0
     pdf=Canvas(str(ROOT/'FINAL_REPORT.pdf'),pagesize=(612,792),invariant=1)
     pdf.setTitle('Gamma Knife radiosurgery | Computational planning exercise')
-    pdf.setAuthor('Serhat Yaylacam')
+    pdf.setAuthor(', '.join(AUTHORS))
     selected=json.loads((OUT/'diameters/selected.json').read_text())
     final=selected['metrics']
     m=json.loads((OUT/'baseline/metrics.json').read_text())
@@ -156,7 +158,8 @@ def build():
         a,b=float(conv[1.][key]),float(conv[.5][key])
         return 100*(b-a)/a
     page('Findings','Gamma Knife radiosurgery')
-    p('Computational planning exercise    /    Author: Serhat Yaylacam    /    Queen’s University')
+    p('Computational planning exercise    /    Queen’s University')
+    p(BYLINE+'    /    '+AI_LINE)
     sub(f'Time and blocking meet every limit at {width} mm')
     p(f'The course case models a left frontal lesion as a spherical planning target volume (PTV). A second sphere represents the organ at risk (OAR). Following the assignment’s priority order, the plan adjusts irradiation time first and beam blocking second. With these two measures alone, the final plan uses {nf} active beams of the nominal {width} mm collimator at one focus, in one segment.')
     table(['Criterion','Required','Measured','Margin'],[
@@ -355,6 +358,7 @@ def build():
     link('IAEA publication, cobalt-60 data','https://www-pub.iaea.org/MTCD/Publications/PDF/te_1340_web.pdf#page=48')
     p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the ring layout, which the course’s interactive 3D scene confirms beam by beam. The slot convention is documented on page 4.',True)
     link('Source geometry, arXiv physics/0406142','https://arxiv.org/pdf/physics/0406142')
+    p(f'[4] AI assistance: {AI_ASSISTANCE} was used to check the beam layout against the course scene and to revise the code, report and documentation.',True)
     finish()
     pdf.save()
 

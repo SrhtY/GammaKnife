@@ -22,4 +22,6 @@ For a ray from (200,0,0) toward −X, the two roots are 120 and 280 mm. The firs
 
 Run `python geometry_demo.py` for the two rotatable views and CSV export. Run `python -m unittest discover -s tests` for all checks.
 
-Author: Serhat Yaylacam
+Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
+
+AI assistance: Claude (Anthropic)
