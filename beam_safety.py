@@ -1,5 +1,5 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
 """Geometric screening for the assignment simulation. Overlap is not dose."""
 from math import acos, pi, sqrt
 import numpy as np

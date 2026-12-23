@@ -1,5 +1,5 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
 """Classroom geometry in MRI RAS, positions in mm. See docs/geometry.md."""
 import numpy as np
 
