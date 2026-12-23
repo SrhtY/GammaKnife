@@ -1,5 +1,5 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
 """Classroom geometry in MRI RAS, positions in mm. See docs/geometry.md."""
 import numpy as np
 
@@ -19,51 +19,113 @@ RINGS = (
 
 
 def beams(isocenter=ISO, rings=RINGS, distance=DISTANCE):
-    """Return labels, sources and inward unit vectors in the aligned MRI frame."""
-    iso = np.asarray(isocenter,float)
-    if iso.shape!=(3,) or not np.isfinite(iso).all() or not np.isfinite(distance) or distance<=0:
-        raise ValueError('Invalid isocenter or source distance')
-    labels, outward = [], []
-    for ring,elevation,first,pitch,missing in rings:
-        e = np.deg2rad(elevation)
-        k = 0
-        for i in range(1,round(360/pitch)+1):
-            if i in missing:
+    """Calculate source positions and inward unit beam directions in MRI RAS."""
+
+    iso = np.asarray(isocenter, dtype=float)
+
+    # Validate the isocenter and source distance
+    if iso.shape != (3,) or not np.all(np.isfinite(iso)):
+        raise ValueError("Invalid isocenter")
+
+    if not np.isfinite(distance) or distance <= 0:
+        raise ValueError("Invalid source distance")
+
+    labels = []
+    sources = []
+    directions = []
+
+    for ring, elevation, first, pitch, missing in rings:
+
+        latitude = np.deg2rad(elevation)
+        num_slots = round(360 / pitch)
+        beam_number = 0
+
+        for slot in range(1, num_slots + 1):
+
+            # Skip unoccupied source positions
+            if slot in missing:
                 continue
-            k += 1
-            # Source longitude, measured in the MRI XY plane from +X (patient right)
-            # toward +Y (anterior); elevation e is the source latitude above the
-            # axial plane. Beams are numbered consecutively within each ring, as in
-            # the course table (A01 ... E35); see material/beam_directions.csv.
-            p = np.deg2rad(first+(i-1)*pitch)
-            outward.append([np.cos(e)*np.cos(p), np.cos(e)*np.sin(p), np.sin(e)])
-            labels.append(f'{ring}{k:02d}')
-    outward = np.asarray(outward)
-    return np.array(labels), iso+distance*outward, -outward
+
+            beam_number += 1
+
+            # Calculate the longitude of the current source
+            longitude = np.deg2rad(first + (slot - 1) * pitch)
+
+            # Convert spherical angles to an outward unit vector
+            outward = np.array([
+                np.cos(latitude) * np.cos(longitude),
+                np.cos(latitude) * np.sin(longitude),
+                np.sin(latitude)
+            ])
+
+            # Source position relative to the isocenter
+            source = iso + distance * outward
+
+            # Radiation travels from the source toward the isocenter
+            direction = -outward
+
+            labels.append(f"{ring}{beam_number:02d}")
+            sources.append(source)
+            directions.append(direction)
+
+    return np.array(labels), np.array(sources), np.array(directions)
 
 
-def skin_entry(sources, directions, axes=AXES, center=(0.,0.,0.)):
-    """First forward contact for exterior rays. Accept (3,) or (...,3) inputs."""
-    s, u = np.broadcast_arrays(np.asarray(sources,float),np.asarray(directions,float))
-    a, c = np.asarray(axes,float), np.asarray(center,float)
-    if s.shape[-1:]!=(3,) or a.shape!=(3,) or c.shape!=(3,) or np.any(a<=0):
-        raise ValueError('Require 3D rays and three positive semiaxes')
-    if not all(np.isfinite(v).all() for v in (s,u,a,c)):
-        raise ValueError('Nonfinite geometry')
-    norm = np.linalg.norm(u,axis=-1,keepdims=True)
-    if np.any(norm==0):
-        raise ValueError('Zero direction')
-    u = u/norm
-    q, w = (s-c)/a, u/a
-    A = np.sum(w*w,axis=-1)
-    B = np.sum(q*w,axis=-1)
-    C = np.sum(q*q,axis=-1)-1
-    # A t^2 + 2 B t + C = 0. Reject interior sources to avoid reporting exits.
-    det = B*B-A*C
-    eps = 64*np.finfo(float).eps
-    if np.any(C < -eps):
-        raise ValueError('Source inside head')
-    if np.any(det < -eps*(B*B+abs(A*C))) or np.any(B>0):
-        raise ValueError('No forward entry')
-    t = (-B-np.sqrt(np.maximum(det,0)))/A
-    return s+np.maximum(t,0)[...,None]*u
+def skin_entry(sources, directions, axes=AXES, center=(0., 0., 0.)):
+    """Calculate the first intersection of each beam with the head ellipsoid."""
+
+    sources = np.asarray(sources, dtype=float)
+    directions = np.asarray(directions, dtype=float)
+    axes = np.asarray(axes, dtype=float)
+    center = np.asarray(center, dtype=float)
+
+    # Support individual rays and also arrays of rays
+    sources, directions = np.broadcast_arrays(sources, directions)
+
+    # Validate geometry
+    if sources.shape[-1:] != (3,) or axes.shape != (3,) or center.shape != (3,):
+        raise ValueError("Expected 3D coordinates")
+
+    if np.any(axes <= 0):
+        raise ValueError("Ellipsoid axes must be positive")
+
+    if not all(np.isfinite(v).all() for v in (sources, directions, axes, center)):
+        raise ValueError("Nonfinite geometry")
+
+    # Normalize beam directions
+    norms = np.linalg.norm(directions, axis=-1, keepdims=True)
+
+    if np.any(norms == 0):
+        raise ValueError("Zero direction")
+
+    directions = directions / norms
+
+    # Express the rays in ellipsoid-scaled coordinates
+    s = (sources - center) / axes
+    d = directions / axes
+
+    # Quadratic coefficients: A*t^2 + B*t + C = 0
+    A = np.sum(d**2, axis=-1)
+    B = 2 * np.sum(s * d, axis=-1)
+    C = np.sum(s**2, axis=-1) - 1
+
+    discriminant = B**2 - 4 * A * C
+
+    # Allow for small floating-point rounding errors
+    tolerance = 64 * np.finfo(float).eps
+
+    if np.any(C < -tolerance):
+        raise ValueError("Source inside head")
+
+    if np.any(discriminant < -tolerance * (B**2 + np.abs(4 * A * C))):
+        raise ValueError("Beam does not intersect head")
+
+    if np.any(B > 0):
+        raise ValueError("No forward entry")
+
+    # The smaller root gives the first intersection
+    t_entry = (-B - np.sqrt(np.maximum(discriminant, 0))) / (2 * A)
+    t_entry = np.maximum(t_entry, 0)
+
+    # Convert intersection distances into 3D positions
+    return sources + t_entry[..., None] * directions

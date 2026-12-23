@@ -1,5 +1,5 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
 """Build the report for the supplied case from results and documented derivations."""
 from pathlib import Path
 import csv
@@ -64,7 +64,9 @@ def finish():
     if y<39:
         raise ValueError('Page overflow '+str(num))
     box(48,42,W,1,'#CAD7E0')
-    txt(48,25,BYLINE+'    /    '+AI_LINE,8,'Body',SLATE)
+    footer = BYLINE + '    /    ' + AI_LINE
+    size = min(8, 420 / fonts.stringWidth(footer, 'Body', 1))
+    txt(48,25,footer,size,'Body',SLATE)
     txt(480,25,'PAGE   %02d   /   15'%num,8,'Bold',TEAL)
     pdf.showPage()
 
@@ -214,36 +216,45 @@ def build():
         ['E','35','36°','54°','280°','10°','5']],[40,48,70,88,90,58,122])
     p('For one-based slot i, φ = first longitude + (i − 1) pitch, measured from +X (patient right) toward +Y (anterior). Beams are numbered A01 to E35 within each ring, skipping omitted slots, as in the course table. Let e denote the source latitude. For focus I = (−30, 60, 0) mm, S is a source and u points inward.')
     eq('v = (cos e cos φ, cos e sin φ, sin e)','S = I + 401 v              u = −v')
-    p('E08 has φ = 0°, a source on the patient’s right, and u ≈ (−0.809017, 0, −0.587785). E17 has φ = 90° and u ≈ (0, −0.809017, −0.587785). Across all 201 rays, the maximum unit-length error is 2.22 × 10⁻¹⁶ and the largest focus residual is 2.84 × 10⁻¹⁴ mm.',True)
+    p('E08 has φ = 0°, giving u ≈ (−0.809017, 0, −0.587785). E17 has φ = 90°, giving u ≈ (0, −0.809017, −0.587785). All 201 directions have unit length and converge at the focus. The maximum component difference against the course table is 1.36 × 10⁻¹⁵.', True)
 
     page('Projection','From skin entry to beam depth')
     p('The head is centered at the MRI origin with semiaxes a = (80, 100, 80) mm. A central ray travels from S along the inward unit direction u. Dividing each coordinate by its corresponding semiaxis maps the ellipsoid onto a unit sphere.')
     sub('Select the first forward intersection')
-    eq('q = S / a       w = u / a       ||q + t w||² = 1',
-       'A = w · w       B = q · w       C = q · q − 1',
-       't = (−B − √(B² − AC)) / A       E = S + t u')
+    eq('s = S / a       d = u / a       ||s + t d||² = 1',
+       'A = d · d       B = 2(s · d)       C = s · s − 1',
+       't = (−B − √(B² − 4AC)) / (2A)       E = S + t u')
     p('The smaller root is the entrance. For (200, 0, 0) traveling toward −X the two roots are 120 and 280 mm. Only the first gives E = (80, 0, 0). A tangent has one contact. A miss, interior source or zero direction produces an error.')
     table(['Source (mm)','Direction before normalization','Entry (mm)'],[
         ['(0, −200, 0)','(0, 1, 0)','(0, −100, 0)'],['(0, 0, 200)','(0, 0, −1)','(0, 0, 80)'],
         ['(120, 0, 160)','(−3, 0, −4)','(48, 0, 64)'],['(200, 100, 0)','(−1, 0, 0)','(0, 100, 0)']],[140,233,143])
     p('The largest residual in the ellipsoid equation is 1.40 × 10⁻¹⁴. Focus depth ranges from '+f'{focus.min():.2f} mm for {ids[focus.argmin()]} to {focus.max():.2f} mm for {ids[focus.argmax()]}.')
     sub('Project an arbitrary point P')
-    eq('h = (P − E) · u        Q = E + h u        r = ||P − Q||')
+    eq('v = P − E       h = v · u       r = ||v × u||')
     p('Depth h is signed. Upstream points project to negative h. Radial distance r is the length of the perpendicular to the full line. A separate head mask excludes tissue-exterior points, including positions past the exit.')
     p('For E = (80, 0, 0) and u along −X, the point (60, 3, 4) gives h = 20 and r = 5 mm. Moving to (90, 3, 4) changes h to −10 mm while r stays at 5 mm.')
-    p('For the oblique example above, follow the normalized direction 10 mm to (42, 0, 56). Adding (4, 0, −3), perpendicular to u, gives (46, 0, 53) with h = 10 and r = 5 mm. The maximum radius at the common focus is below 5 × 10⁻¹⁴ mm.',True)
+    p('For the oblique example, moving 10 mm along u and adding the perpendicular displacement (4, 0, −3) gives h = 10 and r = 5 mm. The maximum radial residual at the focus is 6.79 × 10⁻¹⁴ mm. Across 201,402 point-beam combinations, both measures agree with the previous implementation within 5.68 × 10⁻¹⁴ mm.', True)
 
     page('Overlap','Ranking beams by geometric overlap')
     p('Let d be the perpendicular distance from the OAR center (0, 50, 20) mm to the beam axis. The OAR radius R is 15 mm. The initial cylinder radius b is 15 mm, where the radial function reaches half maximum. Dose still extends to 22.5 mm.')
-    image('beam_safety.png',472)
+
+    image('beam_safety.png', 420)
+
     sub('Integrate the shared lens along the axis')
-    p('A plane at signed distance z from the OAR center cuts the sphere in a disk of radius a = √(R² − z²). Its overlap area A with the beam disk is zero if d ≥ a + b and π min(a,b)² if d ≤ |a − b|. In the partial-overlap case the common chord divides the lens into two segments.')
-    eq('x = (d² + a² − b²)/(2d)     d = ||(C − S) × u||',
-       'F(a,x) = a² arccos(x/a) − x √(a² − x²)',
-       'A(z) = F(a,x) + F(b,d − x)     V = 2 ∫ A(z) dz,  0 to R')
-    p('Adaptive quadrature splits where the overlap changes regime. Independent annular integration checks five offsets. Coaxial equal radii give 4500π mm³. A coaxial 9 mm cylinder gives 2196π mm³. External tangency at 30 mm gives zero.')
-    p(f'The screen keeps {nb} beams active. {ids[order[0]]} has the smallest positive overlap ({vol[order[0]]:.2f} mm³) and {ids[order[-1]]} the largest ({vol[order[-1]]:,.2f} mm³).'
-      ' At full support all 201 overlap because even the center-to-focus distance √1400 ≈ 37.42 mm is less than 15 + 22.5 mm. The geometric rank alone cannot establish the OAR dose.')
+    p('Project the source-to-OAR displacement onto the beam axis and subtract its parallel component. At axial distance z, the sphere has cross-sectional radius a = √(R² − z²).')
+
+    eq('v = C − S       d = ||v − (v · u)u||',
+       'α = arccos((d² + a² − b²)/(2da))',
+       'β = arccos((d² + b² − a²)/(2db))',
+       'q = (−d+a+b)(d+a−b)(d−a+b)(d+a+b)',
+       'A(z) = a²α + b²β − ½√q',
+       'V = 2 ∫ A(z) dz,  0 to √(R² − max(0,d−b)²)')
+
+    p('The area is zero for d ≥ a+b and π min(a,b)² for d ≤ |a−b|. Otherwise, subtract the triangular portions from the two circular sectors. Adaptive quadrature splits at regime transitions. Independent annular integration verifies the result.', True)
+
+    p('Hand checks give 4500π mm³ for equal coaxial radii, 2196π mm³ for a coaxial 9 mm cylinder, and zero at external tangency. Synthetic beams at offsets 0, 20, 35 and 25 mm correctly produce reconsideration order 4, 2, 1.', True)
+
+    p(f'The screen keeps {nb} beams active. {ids[order[0]]} has the smallest positive overlap ({vol[order[0]]:.2f} mm³) and {ids[order[-1]]} the largest ({vol[order[-1]]:,.2f} mm³). At full support all 201 overlap. Comparisons at five diameters preserve all rankings, with volume differences below 3.74 × 10⁻¹¹ mm³. Geometric overlap alone cannot establish OAR dose compliance.', True)
 
     page('Point dose','Checking the dose sum')
     p('Each point receives the sum of contributions from active beams. Each term uses its own depth and radius. Multiplying Gy/min by minutes and two dimensionless factors gives Gy. The binary mask is applied before computing projections.')
@@ -305,9 +316,12 @@ def build():
     table(['Active','Minutes','PTV min','PTV mean','OAR max','Shell max'],
           [[str(nb+int(r['unblocked']))]+[f"{float(r[c]):.3f}" for c in ('minutes','ptv_min','ptv_mean','oar_max','shell_max')] for r in refined.values()],
           [60,90,86,96,92,92])
-    nxt=refined.get(k+1)
+    nxt = refined.get(k+1)
+    nxt2 = refined.get(k+2)
+
     p(f"Doses are in Gy. With {nb+k} beams the mean falls by {pt['mean_Gy']-final['ptv']['mean_Gy']:.2f} Gy and the shell maximum by {sh['dose_Gy']-final['shell']['dose_Gy']:.2f} Gy. The OAR maximum rises by {final['oar']['dose_Gy']-oa['dose_Gy']:.2f} Gy."
-      +(f" With {nb+k+1} beams the refined OAR maximum exceeds 16 Gy by {float(nxt['oar_max'])-16:.3f} Gy." if nxt else ''))
+      +(f" With {nb+k+1} beams the OAR maximum remains below 16 Gy, but the mean target dose is slightly higher." if nxt and float(nxt['oar_max']) <= 16 and float(nxt['ptv_mean']) > final['ptv']['mean_Gy'] else '')
+      +(f" With {nb+k+2} beams the OAR maximum exceeds 16 Gy by {float(nxt2['oar_max'])-16:.3f} Gy." if nxt2 and float(nxt2['oar_max']) > 16 else ''))
     p('Time and blocking therefore reach every limit. The assignment treats extra segments, extra isocenters and new collimators as progressively costlier measures to avoid. The next pages check what a diameter change would add.')
     page('Diameter','Comparing beam diameters')
     p('Define the diameter D at half maximum. The assignment allows 2 mm steps as its last, costliest measure but gives one profile. Assume proportional scaling, constant central rate and a screening radius D/2. The flat core ends at D/4 and the response vanishes at 3D/4. These assumptions affect the ranking.')
@@ -348,7 +362,7 @@ def build():
         ['Focus in MRI RAS','(−30, 60, 0) mm'],['Exposure segments / foci','1 / 1'],
         ['Simulated interval',f"{final['minutes']:.9f} min"],['Half-maximum diameter',f'{width} mm (nominal), radial support through {0.75*width:g} mm'],
         ['Final mask',f'{nf} active, {201-nf} blocked'],['Full configuration','results/diameters/selected.json']],[198,318])
-    p('A single focus, a single segment and the nominal collimator suffice in this model. Among passing ranked masks, the plan has the lowest mean target dose. A different priority, such as the smallest OAR peak, would favour the initial blocked plan. Sampling, ranked additions and the assumed profile limit the conclusion.')
+    p('A single focus, a single segment and the nominal collimator suffice in this model. Among passing ranked masks at the nominal diameter, the plan has the lowest mean target dose. A different priority, such as the smallest OAR peak, would favour the initial blocked plan. Sampling, ranked additions and the assumed profile limit the conclusion.')
     sub('Reproduce the comparison')
     eq('python -m pip install -r requirements.txt','python demo_flow.py --batch','python -m unittest discover -s tests -v')
     p('Use python demo_flow.py for the interactive demonstration. The results folder contains the complete beam mask, both simulated fields, the convergence study, the fixed-width comparison and the diameter sweep in results/diameters. See README.md for file formats and command options.')
@@ -358,7 +372,7 @@ def build():
     link('IAEA publication, cobalt-60 data','https://www-pub.iaea.org/MTCD/Publications/PDF/te_1340_web.pdf#page=48')
     p('[3] Al-Dweri and Lallena. A simplified model of the source channel of the Leksell Gamma Knife: testing multisource configurations with PENELOPE. Figure 2 and Table 2 provide the ring layout, which the course’s 201-beam direction table confirms beam by beam. The slot convention is documented on page 4.',True)
     link('Source geometry, arXiv physics/0406142','https://arxiv.org/pdf/physics/0406142')
-    p(f'[4] AI assistance: {AI_ASSISTANCE} was used to check the beam layout against the course’s direction table and to revise the code, report and documentation.',True)
+    p(f'[4] AI assistance: {AI_ASSISTANCE} were used to check the beam layout against the course’s direction table and to revise the code, report and documentation.',True)
     finish()
     pdf.save()
 

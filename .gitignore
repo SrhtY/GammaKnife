@@ -1,7 +1,12 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
+
 __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+
+# Ignore generated dose archives except those required by the guided demo
 results/**/*.npz
+!results/baseline/field.npz
+!results/diameters/field.npz

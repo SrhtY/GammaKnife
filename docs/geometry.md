@@ -16,12 +16,14 @@ Interpret the first longitude as slot 1, so φ = φ₁ + (i−1) pitch. The long
 
 The earlier course 3D scene (Gamma-Knife-Interacive-3D-Scene.html) drew the helmet mirrored left to right relative to this table. The table supersedes it, so the layout follows the table and the test compares against it.
 
-For head center C and semiaxes a, divide componentwise to get q = (S−C)/a and w = u/a. At contact, |q+tw|² = 1. Write A = w·w, B = q·w, D = q·q−1. The first contact occurs at t = (−B−√(B²−AD))/A. The plus root is the exit. Reject misses, backward rays and interior sources. A tangent gives a single contact. Every modeled entry has a negative direction dot outward normal and precedes the focus.
+For head center C and semiaxes a, transform the ray into ellipsoid-scaled coordinates using s = (S−C)/a and d = u/a, with componentwise division. At the intersection, ‖s+td‖² = 1. Expanding gives the quadratic equation At² + Bt + C₀ = 0, where A = d·d, B = 2(s·d), and C₀ = s·s−1. The discriminant is Δ = B²−4AC₀. The first intersection occurs at t = (−B−√Δ)/(2A), giving the skin entry point E = S+tu. The larger root corresponds to the exit point. Reject misses, backward rays and interior sources. Small floating-point errors in the discriminant are handled using a numerical tolerance. A tangent gives a single contact.
 
 For a ray from (200,0,0) toward −X, the two roots are 120 and 280 mm. The first point is (80,0,0). From (0,−200,0) toward +Y it is (0,−100,0). In the XZ plane the section is a circle of radius 80 mm. Starting at (120,0,160) and aiming at the origin gives (48,0,64) by scaling the original radius of 200 mm by 0.4.
+
+Additional verification confirmed that all 201 beam directions have unit length, all sources are 401 mm from the isocenter, and all beam axes converge at the isocenter. Comparison against the course direction table gave a maximum absolute component difference of 1.36 × 10⁻¹⁵. All 201 calculated skin entry points lie on the ellipsoid, on their corresponding beam axes, and between the source and isocenter. The maximum ellipsoid surface equation residual was 1.40 × 10⁻¹⁴.
 
 Run `python geometry_demo.py` for the two rotatable views and CSV export. Run `python -m unittest discover -s tests` for all checks.
 
 Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
 
-AI assistance: Claude (Anthropic)
+AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
