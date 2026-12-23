@@ -1,11 +1,11 @@
 # Authors: Serhat Yaylacam, Elisa Goncalves, Akshay Kapal
-# AI assistance: Claude (Anthropic)
+# AI assistance: Claude (Anthropic), ChatGPT (OpenAI)
 import unittest
 from math import pi, sqrt, acos
 import numpy as np
 from scipy.integrate import quad
 from beam_geometry import beams
-from beam_safety import overlap, rank_beams, SUPPORT_RADIUS
+from beam_safety import disk_area, overlap, rank_beams, SUPPORT_RADIUS
 
 
 class SafetyTests(unittest.TestCase):
@@ -41,3 +41,50 @@ class SafetyTests(unittest.TestCase):
 
     def test_invalid(self):
         self.assertRaises(ValueError,overlap,-1)
+
+    def test_disk_area(self):
+        # Disjoint disks
+        self.assertEqual(disk_area(5, 5, 12), 0)
+
+        # Complete containment
+        self.assertAlmostEqual(disk_area(10, 5, 2), 25 * pi)
+
+        # Equal disks separated by one radius
+        expected = 50 * pi / 3 - 25 * sqrt(3) / 2
+        self.assertAlmostEqual(disk_area(5, 5, 5), expected)
+
+        # External tangency
+        self.assertEqual(disk_area(5, 5, 10), 0)
+
+        # Identical disks
+        self.assertAlmostEqual(disk_area(5, 5, 0), 25 * pi)
+
+    def test_synthetic_ranking(self):
+        # Four parallel beams with known offsets from the OAR
+        sources = np.array([
+            [-100, 0, 0],
+            [-100, 20, 0],
+            [-100, 35, 0],
+            [-100, 25, 0]
+        ])
+
+        directions = np.array([
+            [1, 0, 0],
+            [1, 0, 0],
+            [1, 0, 0],
+            [1, 0, 0]
+        ])
+
+        distances, volumes, active, order = rank_beams(
+            sources, directions, center=(0, 0, 0), R=15, r=15
+        )
+
+        np.testing.assert_allclose(distances, [0, 20, 35, 25])
+        np.testing.assert_array_equal(
+            active, [False, False, True, False]
+        )
+        np.testing.assert_array_equal(order, [3, 1, 0])
+
+        self.assertAlmostEqual(volumes[0], 4500 * pi)
+        self.assertEqual(volumes[2], 0)
+        self.assertTrue(volumes[0] > volumes[1] > volumes[3] > 0)
