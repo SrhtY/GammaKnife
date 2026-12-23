@@ -19,27 +19,56 @@ RINGS = (
 
 
 def beams(isocenter=ISO, rings=RINGS, distance=DISTANCE):
-    """Return labels, sources and inward unit vectors in the aligned MRI frame."""
-    iso = np.asarray(isocenter,float)
-    if iso.shape!=(3,) or not np.isfinite(iso).all() or not np.isfinite(distance) or distance<=0:
-        raise ValueError('Invalid isocenter or source distance')
-    labels, outward = [], []
-    for ring,elevation,first,pitch,missing in rings:
-        e = np.deg2rad(elevation)
-        k = 0
-        for i in range(1,round(360/pitch)+1):
-            if i in missing:
+    """Calculate source positions and inward unit beam directions in MRI RAS."""
+
+    iso = np.asarray(isocenter, dtype=float)
+
+    # Validate the isocenter and source distance
+    if iso.shape != (3,) or not np.all(np.isfinite(iso)):
+        raise ValueError("Invalid isocenter")
+
+    if not np.isfinite(distance) or distance <= 0:
+        raise ValueError("Invalid source distance")
+
+    labels = []
+    sources = []
+    directions = []
+
+    for ring, elevation, first, pitch, missing in rings:
+
+        latitude = np.deg2rad(elevation)
+        num_slots = round(360 / pitch)
+        beam_number = 0
+
+        for slot in range(1, num_slots + 1):
+
+            # Skip unoccupied source positions
+            if slot in missing:
                 continue
-            k += 1
-            # Source longitude, measured in the MRI XY plane from +X (patient right)
-            # toward +Y (anterior); elevation e is the source latitude above the
-            # axial plane. Beams are numbered consecutively within each ring, as in
-            # the course table (A01 ... E35); see material/beam_directions.csv.
-            p = np.deg2rad(first+(i-1)*pitch)
-            outward.append([np.cos(e)*np.cos(p), np.cos(e)*np.sin(p), np.sin(e)])
-            labels.append(f'{ring}{k:02d}')
-    outward = np.asarray(outward)
-    return np.array(labels), iso+distance*outward, -outward
+
+            beam_number += 1
+
+            # Calculate the longitude of the current source
+            longitude = np.deg2rad(first + (slot - 1) * pitch)
+
+            # Convert spherical angles to an outward unit vector
+            outward = np.array([
+                np.cos(latitude) * np.cos(longitude),
+                np.cos(latitude) * np.sin(longitude),
+                np.sin(latitude)
+            ])
+
+            # Source position relative to the isocenter
+            source = iso + distance * outward
+
+            # Radiation travels from the source toward the isocenter
+            direction = -outward
+
+            labels.append(f"{ring}{beam_number:02d}")
+            sources.append(source)
+            directions.append(direction)
+
+    return np.array(labels), np.array(sources), np.array(directions)
 
 
 def skin_entry(sources, directions, axes=AXES, center=(0.,0.,0.)):
