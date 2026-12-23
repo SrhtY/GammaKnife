@@ -71,28 +71,61 @@ def beams(isocenter=ISO, rings=RINGS, distance=DISTANCE):
     return np.array(labels), np.array(sources), np.array(directions)
 
 
-def skin_entry(sources, directions, axes=AXES, center=(0.,0.,0.)):
-    """First forward contact for exterior rays. Accept (3,) or (...,3) inputs."""
-    s, u = np.broadcast_arrays(np.asarray(sources,float),np.asarray(directions,float))
-    a, c = np.asarray(axes,float), np.asarray(center,float)
-    if s.shape[-1:]!=(3,) or a.shape!=(3,) or c.shape!=(3,) or np.any(a<=0):
-        raise ValueError('Require 3D rays and three positive semiaxes')
-    if not all(np.isfinite(v).all() for v in (s,u,a,c)):
-        raise ValueError('Nonfinite geometry')
-    norm = np.linalg.norm(u,axis=-1,keepdims=True)
-    if np.any(norm==0):
-        raise ValueError('Zero direction')
-    u = u/norm
-    q, w = (s-c)/a, u/a
-    A = np.sum(w*w,axis=-1)
-    B = np.sum(q*w,axis=-1)
-    C = np.sum(q*q,axis=-1)-1
-    # A t^2 + 2 B t + C = 0. Reject interior sources to avoid reporting exits.
-    det = B*B-A*C
-    eps = 64*np.finfo(float).eps
-    if np.any(C < -eps):
-        raise ValueError('Source inside head')
-    if np.any(det < -eps*(B*B+abs(A*C))) or np.any(B>0):
-        raise ValueError('No forward entry')
-    t = (-B-np.sqrt(np.maximum(det,0)))/A
-    return s+np.maximum(t,0)[...,None]*u
+def skin_entry(sources, directions, axes=AXES, center=(0., 0., 0.)):
+    """Calculate the first intersection of each beam with the head ellipsoid."""
+
+    sources = np.asarray(sources, dtype=float)
+    directions = np.asarray(directions, dtype=float)
+    axes = np.asarray(axes, dtype=float)
+    center = np.asarray(center, dtype=float)
+
+    # Support individual rays and also arrays of rays
+    sources, directions = np.broadcast_arrays(sources, directions)
+
+    # Validate geometry
+    if sources.shape[-1:] != (3,) or axes.shape != (3,) or center.shape != (3,):
+        raise ValueError("Expected 3D coordinates")
+
+    if np.any(axes <= 0):
+        raise ValueError("Ellipsoid axes must be positive")
+
+    if not all(np.isfinite(v).all() for v in (sources, directions, axes, center)):
+        raise ValueError("Nonfinite geometry")
+
+    # Normalize beam directions
+    norms = np.linalg.norm(directions, axis=-1, keepdims=True)
+
+    if np.any(norms == 0):
+        raise ValueError("Zero direction")
+
+    directions = directions / norms
+
+    # Express the rays in ellipsoid-scaled coordinates
+    s = (sources - center) / axes
+    d = directions / axes
+
+    # Quadratic coefficients: A*t^2 + B*t + C = 0
+    A = np.sum(d**2, axis=-1)
+    B = 2 * np.sum(s * d, axis=-1)
+    C = np.sum(s**2, axis=-1) - 1
+
+    discriminant = B**2 - 4 * A * C
+
+    # Allow for small floating-point rounding errors
+    tolerance = 64 * np.finfo(float).eps
+
+    if np.any(C < -tolerance):
+        raise ValueError("Source inside head")
+
+    if np.any(discriminant < -tolerance * (B**2 + np.abs(4 * A * C))):
+        raise ValueError("Beam does not intersect head")
+
+    if np.any(B > 0):
+        raise ValueError("No forward entry")
+
+    # The smaller root gives the first intersection
+    t_entry = (-B - np.sqrt(np.maximum(discriminant, 0))) / (2 * A)
+    t_entry = np.maximum(t_entry, 0)
+
+    # Convert intersection distances into 3D positions
+    return sources + t_entry[..., None] * directions
